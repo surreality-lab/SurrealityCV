@@ -1,0 +1,61 @@
+#include <SurrealityCV/pipeline.hpp>
+#include <SurrealityCV/module/video/opencv_video_source.hpp>
+#include <SurrealityCV/module/video/frame_extractor.hpp>
+#include <SurrealityCV/module/sink/opencv_window_sink.hpp>
+#include <SurrealityCV/module/points2d/aruco_detector.hpp>
+#include <SurrealityCV/module/points2d/draw_aruco_markers.hpp>
+
+void easyPipelineTest()
+{
+    auto start = std::make_shared<scv::video::OpenCVVideoSource>(0, cv::Mat::eye(cv::Size2i(3, 3), CV_32F), cv::Mat::eye(cv::Size2i(4, 4), CV_32F));
+    auto end = std::make_shared<scv::sink::OpenCVWindowSink>();
+
+    auto pipeline = scv::Pipeline();
+    pipeline.add_module(start);
+    pipeline.add_module(end);
+    pipeline.run_sync();
+}
+
+void arucoPipelineTest()
+{
+    cv::Mat intr = cv::Mat::eye(3, 3, CV_32F);
+    cv::Mat extr = cv::Mat::eye(4, 4, CV_32F);
+    auto start = std::make_shared<scv::video::OpenCVVideoSource>(0, intr, extr);
+    auto aruco = std::make_shared<scv::points2d::ArucoDetector>(cv::aruco::DICT_4X4_1000);
+    auto drawer = std::make_shared<scv::points2d::DrawArucoMarkers>();
+    auto frame_extractor = std::make_shared<scv::video::FrameExtractorPoints2D>();
+    auto end = std::make_shared<scv::sink::OpenCVWindowSink>();
+
+    auto pipeline = scv::Pipeline();
+    pipeline.add_module(start);
+    pipeline.add_module(aruco);
+    pipeline.add_module(drawer);
+    pipeline.add_module(frame_extractor);
+    pipeline.add_module(end);
+    pipeline.run_sync();
+}
+
+void arucoPipelineTest2()
+{
+    cv::Mat intr = cv::Mat::eye(3, 3, CV_32F);
+    cv::Mat extr = cv::Mat::eye(4, 4, CV_32F);
+    auto start = std::make_shared<scv::video::OpenCVVideoSource>(0, intr, extr);
+    auto aruco = std::make_shared<scv::points2d::ArucoDetector>(cv::aruco::DICT_4X4_1000);
+    auto drawer = std::make_shared<scv::points2d::DrawArucoMarkers>();
+    auto frame_extractor = std::make_shared<scv::video::FrameExtractorPoints2D>();
+    auto end = std::make_shared<scv::sink::OpenCVWindowSink>();
+
+    auto pipeline = scv::Pipeline();
+    pipeline.add_module(start);
+    pipeline.add_module(aruco);
+    pipeline.add_module(drawer);
+    pipeline.add_module(frame_extractor);
+    pipeline.add_module(end);
+    pipeline.run_sync();
+}
+
+int main(int argc, char const *argv[])
+{
+    arucoPipelineTest();
+    return 0;
+}

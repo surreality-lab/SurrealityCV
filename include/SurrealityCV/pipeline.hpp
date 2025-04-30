@@ -1,0 +1,58 @@
+#pragma once
+#include <SurrealityCV/module/common.hpp>
+
+namespace scv {
+
+/**
+ * @brief A computer vision pipeline consisting of multiple scv::Module objects called in sequence.
+ * 
+ */
+class Pipeline {
+ public:
+  Pipeline() = default;
+  /**
+   * @brief Construct a new Pipeline object from a preallocated vector of modules.
+   * 
+   * @param modules The modules in order to be called.
+   */
+  Pipeline(std::vector<std::shared_ptr<scv::Module>> modules);
+
+  /**
+   * @brief Gets the size of the pipeline.
+   * 
+   * @return int The size of the pipeline.
+   */
+  int size();
+  /**
+   * @brief Runs the pipeline once and returns the index of the last running module.
+   * 
+   * If this value is less than the length of the pipeline, something likely went wrong.
+   * 
+   * @return int The index of the last completed module.
+   */
+  int run_one();
+  /**
+   * @brief Runs the module synchronously in a while loop.
+   * 
+   *  Not recommended for anything other than testing.
+   */
+  void run_sync();
+  /**
+   * @brief Adds a new module to the end of the pipeline.
+   * 
+   * @param module The module to add to the pipeline.
+   */
+  void add_module(std::shared_ptr<scv::Module> module);
+
+  /**
+   * @brief Gets a module from the pipeline
+   * 
+   * @param idx The index of the module to get.
+   * @return std::shared_ptr<scv::Module>& Reference to the module.
+   */
+  std::shared_ptr<scv::Module>& operator[](std::size_t idx);
+
+ private:
+  std::vector<std::shared_ptr<scv::Module>> modules_;
+};
+}  // namespace scv
