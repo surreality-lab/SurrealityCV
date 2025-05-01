@@ -54,12 +54,21 @@ void arucoPipelineTest2()
     pipeline.run_sync();
 }
 
+
+std::string vectorToString(const std::vector<std::string>& vec) {
+    std::stringstream ss;
+    std::for_each(vec.begin(), vec.end(), [&](std::string val){ ss << val << ", ";});
+    return ss.str();
+}
+
 void moduleRegistrarTest() {
     auto start = scv::Module::create("OpenCVVideoSource", "{\"camera_index\": 0, \"intrinsics\": [[2, 0, 0], [0, 2, 0], [0, 0, 2]]}");
     auto aruco = scv::Module::create("ArucoDetector", "{\"dictionary_type\": 3}");
     auto drawer = scv::Module::create("DrawArucoMarkers", "");
     auto frame_exractor = scv::Module::create("FrameExtractorPoints2D", "");
     auto end = scv::Module::create("OpenCVWindowSink", "");
+
+    std::cout << vectorToString(scv::Module::getAvailableModules()) << std::endl;
 
     auto pipeline = scv::Pipeline();
     pipeline.add_module(start);

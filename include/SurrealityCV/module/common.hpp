@@ -70,6 +70,8 @@ class Module {
   static std::map<std::string, std::shared_ptr<Module> (*)(const std::string&)>&
   getFactoryMap();
 
+  static std::vector<std::string> getAvailableModules();
+
  protected:
   explicit Module() = default;
 };

@@ -11,3 +11,14 @@ std::map<std::string, std::shared_ptr<scv::Module>(*)(const std::string&)>& scv:
     static std::map<std::string, std::shared_ptr<scv::Module>(*)(const std::string&)> factory_map;
     return factory_map;
 }
+
+std::vector<std::string> scv::Module::getAvailableModules() {
+    static std::vector<std::string> modules;
+    if (modules.size() == 0) {
+        auto fm = getFactoryMap();
+        for (auto const& entry : fm) {
+            modules.push_back(entry.first);
+        }
+    }
+    return modules;
+}
