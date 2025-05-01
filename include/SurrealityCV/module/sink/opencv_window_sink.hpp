@@ -9,7 +9,7 @@ namespace sink {
  */
 class OpenCVWindowSink : public scv::Module {
  public:
-  static constexpr const char* MODULE_NAME = "OpenCVWindowSink";
+  OpenCVWindowSink(const std::string& json_config = "") {};
 
   ~OpenCVWindowSink();
 
@@ -19,5 +19,7 @@ class OpenCVWindowSink : public scv::Module {
   std::shared_ptr<scv::DataPacket> process(
       std::shared_ptr<DataPacket> input) override;
 };
+REGISTER_MODULE(OpenCVWindowSink);
 }  // namespace sink
+
 }  // namespace scv

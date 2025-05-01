@@ -16,6 +16,8 @@ find_package( OpenCV REQUIRED )
 include_directories( ${OpenCV_INCLUDE_DIRS} )
 target_link_libraries(SurrealityCV ${OpenCV_LIBS})
 
+target_include_directories(SurrealityCV PUBLIC "${CMAKE_SOURCE_DIR}/3rdparty/json")
+
 add_executable(SurrealityCVTests
     ${CMAKE_SOURCE_DIR}/tests/main.cpp
 )

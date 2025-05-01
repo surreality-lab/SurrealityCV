@@ -1,4 +1,18 @@
+#include <nlohmann/json.hpp>
 #include <SurrealityCV/module/points2d/aruco_detector.hpp>
+
+scv::points2d::ArucoDetector::ArucoDetector(const std::string& json_config) {
+  // Parse the config
+  // TODO: Add more options here
+  auto parsed_config = nlohmann::json::parse(json_config);
+  int dict_type = 0;
+  if (parsed_config.contains("dictionary_type") && parsed_config["dictionary_type"].is_number_integer()) {
+    dict_type = parsed_config["dictionary_type"].get<int>();
+  }
+  dictionary_ = cv::aruco::getPredefinedDictionary(dict_type);
+  detector_params_ = cv::aruco::DetectorParameters();
+  detector_ = cv::aruco::ArucoDetector(dictionary_, detector_params_);
+}
 
 scv::points2d::ArucoDetector::ArucoDetector(cv::aruco::ArucoDetector detector)
     : detector_(detector) {

@@ -12,7 +12,8 @@ namespace video {
  */
 class OpenCVVideoSource : public scv::Module {
 public:
-  static constexpr const char* MODULE_NAME = "OpenCVVideoSource";
+  OpenCVVideoSource(const std::string& json_config);
+
 
   /**
    * @brief Construct a new OpenCV Video Source object.
@@ -32,6 +33,7 @@ private:
   cv::VideoCapture cap_;
   cv::Mat intrinsics_, extrinsics_;
 };
+REGISTER_MODULE(OpenCVVideoSource);
 
 } // namespace video
 } // namespace scv

@@ -54,8 +54,24 @@ void arucoPipelineTest2()
     pipeline.run_sync();
 }
 
+void moduleRegistrarTest() {
+    auto start = scv::Module::create("OpenCVVideoSource", "{\"camera_index\": 0, \"intrinsics\": [[2, 0, 0], [0, 2, 0], [0, 0, 2]]}");
+    auto aruco = scv::Module::create("ArucoDetector", "{\"dictionary_type\": 3}");
+    auto drawer = scv::Module::create("DrawArucoMarkers", "");
+    auto frame_exractor = scv::Module::create("FrameExtractorPoints2D", "");
+    auto end = scv::Module::create("OpenCVWindowSink", "");
+
+    auto pipeline = scv::Pipeline();
+    pipeline.add_module(start);
+    pipeline.add_module(aruco);
+    pipeline.add_module(drawer);
+    pipeline.add_module(frame_exractor);
+    pipeline.add_module(end);
+    pipeline.run_sync();
+}
+
 int main(int argc, char const *argv[])
 {
-    arucoPipelineTest();
+    moduleRegistrarTest();
     return 0;
 }

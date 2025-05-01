@@ -14,6 +14,17 @@ class Module {
   virtual ~Module() = default;
 
   /**
+   * @brief Creates a new Module subclass from the module name.
+   *
+   * @param type The name of the module to be instantiated.
+   * @param json_config The JSON configuration for this module.
+   * @return std::shared_ptr<scv::Module> A shared pointer to the created
+   * module. Can be dynamically casted if necessary.
+   */
+  static std::shared_ptr<scv::Module> create(const std::string& type,
+                                             const std::string& json_config);
+
+  /**
    * @brief Process the incoming cv::DataPacket and return the result as a
    * cv::DataPacket.
    *
@@ -30,12 +41,54 @@ class Module {
    * @return DataType The input type of the module.
    */
   virtual DataType inputType() const = 0;
+
   /**
    * @brief The output type of the module.
    *
    * @return DataType The output type of the module.
    */
   virtual DataType outputType() const = 0;
+
+  /**
+   * @brief Registrar struct for each of the modules that extend this class.
+   *
+   * @tparam T The type of module that will be registered.
+   */
+  template <typename T>
+  struct Registrar {
+    explicit Registrar(const std::string& type_name) {
+      getFactoryMap()[type_name] = []() { return std::make_shared<T>(); };
+    }
   };
 
+  /**
+   * @brief Gets the factory map for this
+   *
+   * @return std::map<std::string, std::shared_ptr<Module>(*)(const
+   * std::string&)>& The factory map of modules to their constructors.
+   */
+  static std::map<std::string, std::shared_ptr<Module> (*)(const std::string&)>&
+  getFactoryMap();
+
+ protected:
+  explicit Module() = default;
+};
 }  // namespace scv
+
+/**
+ * @brief Macro that automatically registers modules with the module factory
+ * map.
+ *
+ */
+#define REGISTER_MODULE(T)                                              \
+  namespace {                                                           \
+  struct T##Registrar {                                                 \
+    T##Registrar() {                                                    \
+      scv::Module::getFactoryMap()[#T] =                                \
+          [](const std::string& json) -> std::shared_ptr<scv::Module> { \
+        return std::make_shared<T>(json);                               \
+      };                                                                \
+    }                                                                   \
+  };                                                                    \
+  T##Registrar global_##T##Registrar;                                   \
+  }

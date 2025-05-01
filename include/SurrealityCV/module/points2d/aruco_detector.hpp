@@ -15,7 +15,12 @@ namespace points2d {
  */
 class ArucoDetector : public scv::Module {
  public:
-  static constexpr const char* MODULE_NAME = "ArucoDetector";
+ /**
+  * @brief Construct a new Aruco Detector module from JSON configuration (CAPI functionality).
+  * 
+  * @param json_config JSON with key "dictionary_type" set to an int representing a dictionary type in OpenCV.
+  */
+  ArucoDetector(const std::string& json_config);
 
   /**
    * @brief Construct a new Aruco Detector module.
@@ -50,5 +55,6 @@ class ArucoDetector : public scv::Module {
   cv::aruco::DetectorParameters detector_params_;
   cv::aruco::Dictionary dictionary_;
 };
+REGISTER_MODULE(ArucoDetector);
 }  // namespace points2d
 }  // namespace scv
