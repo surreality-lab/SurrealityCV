@@ -12,13 +12,13 @@ std::shared_ptr<scv::DataPacket> scv::points2d::DrawArucoMarkers::process(
   std::vector<std::vector<cv::Point2f>> markerCorners;
   markerIds.reserve(p2d->labels.size() / 4);
   markerCorners.reserve(p2d->labels.size() / 4);
-  for (int i = 0; i < p2d->labels.size() / 4; i++) {
+  for (int i = 0; i < p2d->labels.size(); i += 4) {
     markerIds.push_back(p2d->labels[i] / 4);
     markerCorners.push_back(std::vector<cv::Point2f>());
-    markerCorners[i].push_back(p2d->points[i]);
-    markerCorners[i].push_back(p2d->points[i + 1]);
-    markerCorners[i].push_back(p2d->points[i + 2]);
-    markerCorners[i].push_back(p2d->points[i + 3]);
+    markerCorners[i / 4].push_back(p2d->points[i]);
+    markerCorners[i / 4].push_back(p2d->points[i + 1]);
+    markerCorners[i / 4].push_back(p2d->points[i + 2]);
+    markerCorners[i / 4].push_back(p2d->points[i + 3]);
   }
   new_frame->labels = std::move(p2d->labels);
   new_frame->points = std::move(p2d->points);
