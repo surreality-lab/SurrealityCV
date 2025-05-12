@@ -1,3 +1,4 @@
+#ifdef SUR_PLATFORM_DESKTOP
 #include <SurrealityCV/module/sink/opencv_window_sink.hpp>
 
 scv::sink::OpenCVWindowSink::~OpenCVWindowSink() {
@@ -13,3 +14,5 @@ std::shared_ptr<scv::DataPacket> scv::sink::OpenCVWindowSink::process(std::share
 
   return nullptr;
 }
+
+#endif

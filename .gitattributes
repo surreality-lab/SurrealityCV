@@ -1,0 +1,2 @@
+3rdparty/opencv/xros/opencv2.framework/Versions/A/opencv2 filter=lfs diff=lfs merge=lfs -text
+3rdparty/opencv/xros-sim/opencv2.framework/Versions/A/opencv2 filter=lfs diff=lfs merge=lfs -text

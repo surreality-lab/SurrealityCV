@@ -1,7 +1,11 @@
 cmake_minimum_required(VERSION 3.30)
 project(SurrealityCV VERSION 1.0 LANGUAGES CXX)
+enable_language(CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED True)
 
-add_library(SurrealityCV 
+# Basic library configuration
+add_library(${CMAKE_PROJECT_NAME} 
     ${CMAKE_SOURCE_DIR}/src/pipeline.cpp
     ${CMAKE_SOURCE_DIR}/src/module/common.cpp
     ${CMAKE_SOURCE_DIR}/src/module/video/opencv_video_source.cpp
@@ -10,15 +14,82 @@ add_library(SurrealityCV
     ${CMAKE_SOURCE_DIR}/src/module/points2d/draw_aruco_markers.cpp
     ${CMAKE_SOURCE_DIR}/src/module/sink/opencv_window_sink.cpp
 )
-target_include_directories(SurrealityCV PUBLIC "${CMAKE_SOURCE_DIR}/include")
+target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include")
 
-find_package( OpenCV REQUIRED )
-include_directories( ${OpenCV_INCLUDE_DIRS} )
-target_link_libraries(SurrealityCV ${OpenCV_LIBS})
+# JSON library (non-platform specific)
+target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/3rdparty/json")
 
-target_include_directories(SurrealityCV PUBLIC "${CMAKE_SOURCE_DIR}/3rdparty/json")
+# macOS build instructions
+if (APPLE AND PLATFORM STREQUAL "DESKTOP")
+    set(CMAKE_SYSTEM_NAME Darwin)
+    # Linking/including OpenCV 
+    find_package( OpenCV REQUIRED )
+    include_directories( ${OpenCV_INCLUDE_DIRS} )
+    target_link_libraries(${CMAKE_PROJECT_NAME} ${OpenCV_LIBS})
 
-add_executable(SurrealityCVTests
-    ${CMAKE_SOURCE_DIR}/tests/main.cpp
-)
-target_link_libraries(SurrealityCVTests SurrealityCV)
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC
+        SUR_PLATFORM_DESKTOP
+    )
+endif() 
+
+# visionOS build instructions
+if (APPLE AND PLATFORM STREQUAL "VISIONOS")
+    set(CMAKE_SYSTEM_NAME visionOS)
+    set(CMAKE_OSX_SYSROOT "xros")
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "2.0")
+    set(CMAKE_OSX_ARCHITECTURES "arm64")
+
+    # Add OpenCV
+    add_library(OpenCV STATIC IMPORTED)
+    set_property(TARGET OpenCV PROPERTY IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/thirdparty/opencv/xros/opencv2")
+    target_include_directories(OpenCV INTERFACE
+        "${CMAKE_SOURCE_DIR}/thirdparty/opencv/xros/headers"
+    )
+    target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OpenCV)
+
+    # Add ARKit
+    find_library(ARKit_LIB ARKit)
+    if(ARKit_LIB)
+        target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ${ARKit_LIB})
+    else()
+        message(FATAL_ERROR "ARKit framework not found!")
+    endif()
+
+    # Add Foundation
+    find_library(Foundation_LIB Foundation)
+    if(Foundation_LIB)
+        target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ${Foundation_LIB})
+    else()
+        message(FATAL_ERROR "Foundation framework not found!")
+    endif()
+
+    # Add CoreVideo
+    find_library(CoreVideo_LIB CoreVideo)
+    if(CoreVideo_LIB)
+        target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ${CoreVideo_LIB})
+    else()
+        message(FATAL_ERROR "CoreVideo framework not found!")
+    endif()
+
+    # Set compile definitions
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC
+        SUR_PLATFORM_VISIONOS
+    )
+
+    set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
+        FRAMEWORK TRUE
+        FRAMEWORK_VERSION A
+        MACOSX_FRAMEWORK_IDENTIFIER edu.pitt.surreality.${CMAKE_PROJECT_NAME}
+        MACOSX_FRAMEWORK_SHORT_VERSION_STRING ${PROJECT_VERSION}
+        MACOSX_FRAMEWORK_BUNDLE_VERSION ${PROJECT_VERSION}
+        XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development"
+        # PUBLIC_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/include/surrealitycv.h"
+    )
+endif()
+
+if (BUILD_DEMOS)
+    add_executable(SurrealityCVDemos
+        ${CMAKE_SOURCE_DIR}/demos/main.cpp
+    )
+    target_link_libraries(SurrealityCVDemos ${CMAKE_PROJECT_NAME})
+endif()

@@ -1,3 +1,4 @@
+#ifdef SUR_PLATFORM_DESKTOP
 #pragma once
 #include <SurrealityCV/datapacket.hpp>
 #include <SurrealityCV/module/common.hpp>
@@ -37,3 +38,4 @@ REGISTER_MODULE(OpenCVVideoSource);
 
 } // namespace video
 } // namespace scv
+#endif

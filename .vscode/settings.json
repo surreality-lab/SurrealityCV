@@ -61,7 +61,8 @@
         "algorithm": "cpp",
         "any": "cpp",
         "span": "cpp",
-        "valarray": "cpp"
+        "valarray": "cpp",
+        "__config": "cpp"
     },
     "cmake.buildDirectory": "${workspaceFolder}/build"
 }

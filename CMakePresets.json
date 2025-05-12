@@ -1,0 +1,27 @@
+{
+    "version": 8,
+    "configurePresets": [
+        {
+            "name": "desktop",
+            "displayName": "Build desktop framework and tests",
+            "generator": "Unix Makefiles",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "PLATFORM": "DESKTOP",
+                "BUILD_DEMOS": true
+            }
+        },
+        {
+            "name": "visionOS",
+            "displayName": "Build visionOS Framework",
+            "description": "Builds the visionOS .framework file",
+            "generator": "Xcode",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "CMAKE_BUILD_TYPE": "Release",
+                "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/toolchains/ios.toolchain.cmake",
+                "PLATFORM": "VISIONOS"
+            }
+        }
+    ]
+}

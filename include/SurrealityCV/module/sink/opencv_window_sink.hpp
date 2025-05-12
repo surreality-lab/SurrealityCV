@@ -1,3 +1,4 @@
+#ifdef SUR_PLATFORM_DESKTOP
 #pragma once
 #include <SurrealityCV/module/common.hpp>
 
@@ -23,3 +24,5 @@ REGISTER_MODULE(OpenCVWindowSink);
 }  // namespace sink
 
 }  // namespace scv
+
+#endif

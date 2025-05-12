@@ -1,3 +1,4 @@
+#ifdef SUR_PLATFORM_DESKTOP
 #include <SurrealityCV/module/video/opencv_video_source.hpp>
 #include <nlohmann/json.hpp>
 
@@ -109,3 +110,5 @@ scv::video::OpenCVVideoSource::OpenCVVideoSource(
   std::cout << intrinsics_ << std::endl;
   cap_.open(camera_index);
 }
+
+#endif
