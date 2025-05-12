@@ -41,9 +41,9 @@ if (APPLE AND PLATFORM STREQUAL "VISIONOS")
 
     # Add OpenCV
     add_library(OpenCV STATIC IMPORTED)
-    set_property(TARGET OpenCV PROPERTY IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/thirdparty/opencv/xros/opencv2")
+    set_property(TARGET OpenCV PROPERTY IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/3rdparty/opencv/xros/opencv2")
     target_include_directories(OpenCV INTERFACE
-        "${CMAKE_SOURCE_DIR}/thirdparty/opencv/xros/headers"
+        "${CMAKE_SOURCE_DIR}/3rdparty/opencv/xros/headers"
     )
     target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OpenCV)
 
