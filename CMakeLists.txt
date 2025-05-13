@@ -4,15 +4,19 @@ enable_language(CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS True)
+
 # Basic library configuration
 add_library(${CMAKE_PROJECT_NAME} 
     ${CMAKE_SOURCE_DIR}/src/pipeline.cpp
     ${CMAKE_SOURCE_DIR}/src/module/common.cpp
     ${CMAKE_SOURCE_DIR}/src/module/video/opencv_video_source.cpp
+    ${CMAKE_SOURCE_DIR}/src/module/video/visionos_main_camera_source.cpp
     ${CMAKE_SOURCE_DIR}/src/module/video/frame_extractor.cpp
     ${CMAKE_SOURCE_DIR}/src/module/points2d/aruco_detector.cpp
     ${CMAKE_SOURCE_DIR}/src/module/points2d/draw_aruco_markers.cpp
     ${CMAKE_SOURCE_DIR}/src/module/sink/opencv_window_sink.cpp
+    ${CMAKE_SOURCE_DIR}/src/module/sink/debug_frame_sink.cpp
 )
 target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include")
 
@@ -83,7 +87,7 @@ if (APPLE AND PLATFORM STREQUAL "VISIONOS")
         MACOSX_FRAMEWORK_SHORT_VERSION_STRING ${PROJECT_VERSION}
         MACOSX_FRAMEWORK_BUNDLE_VERSION ${PROJECT_VERSION}
         XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development"
-        # PUBLIC_HEADER "${CMAKE_CURRENT_SOURCE_DIR}/include/surrealitycv.h"
+        # PUBLIC_HEADER "${CMAKE_SOURCE_DIR}/include/SurrealityCV/scv.hpp"
     )
 endif()
 

@@ -1,0 +1,1 @@
+xcodebuild -project build/visionOS/SurrealityCV.xcodeproj | xcpretty -r json-compilation-database --output compile_commands.json

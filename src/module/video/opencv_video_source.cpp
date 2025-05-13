@@ -1,5 +1,6 @@
 #ifdef SUR_PLATFORM_DESKTOP
 #include <SurrealityCV/module/video/opencv_video_source.hpp>
+#include <chrono>
 #include <nlohmann/json.hpp>
 
 std::shared_ptr<scv::DataPacket> scv::video::OpenCVVideoSource::process(
@@ -16,7 +17,10 @@ std::shared_ptr<scv::DataPacket> scv::video::OpenCVVideoSource::process(
 
   frame->intrinsics = intrinsics_;
   frame->extrinsics = extrinsics_;
-  frame->timestamp = std::time(nullptr);
+  auto now = std::chrono::high_resolution_clock::now();
+  auto duration = now.time_since_epoch();
+  long long ms_ts = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
+  frame->timestamp = ms_ts;
 
   return frame;
 }

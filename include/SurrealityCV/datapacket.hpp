@@ -55,10 +55,10 @@ public:
    */
   cv::Mat extrinsics;
   /**
-   * @brief The timestamp of the frame. May be adjusted by future modules.
+   * @brief The timestamp of the frame in milliseconds since epoch. May be adjusted by future modules.
    *
    */
-  std::time_t timestamp;
+  long long timestamp;
 
   DataType type() const override { return TYPE_FRAME; }
 };

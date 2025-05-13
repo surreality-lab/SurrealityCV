@@ -1,11 +1,10 @@
 #include <SurrealityCV/pipeline.hpp>
 
-#include <typeinfo>
 
 scv::Pipeline::Pipeline(std::vector<std::shared_ptr<scv::Module>> modules)
     : modules_(modules) {}
 
-int scv::Pipeline::size() { return modules_.size(); };
+int scv::Pipeline::size() { return (int)modules_.size(); };
 
 int scv::Pipeline::run_one() {
   if (modules_.size() == 0) {
@@ -18,7 +17,7 @@ int scv::Pipeline::run_one() {
       return i;
     }
   }
-  return modules_.size();
+  return (int)modules_.size();
 }
 
 void scv::Pipeline::run_sync() {
