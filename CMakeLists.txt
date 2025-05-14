@@ -17,6 +17,7 @@ add_library(${CMAKE_PROJECT_NAME}
     ${CMAKE_SOURCE_DIR}/src/module/points2d/draw_aruco_markers.cpp
     ${CMAKE_SOURCE_DIR}/src/module/sink/opencv_window_sink.cpp
     ${CMAKE_SOURCE_DIR}/src/module/sink/debug_frame_sink.cpp
+    ${CMAKE_SOURCE_DIR}/src/capi_singleton.cpp
 )
 target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include")
 
