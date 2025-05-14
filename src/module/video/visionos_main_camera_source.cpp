@@ -1,4 +1,3 @@
-#include <ARKit/ARKit.h>
 #ifdef SUR_PLATFORM_VISIONOS
 #include <SurrealityCV/module/video/visionos_main_camera_source.hpp>
 

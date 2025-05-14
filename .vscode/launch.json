@@ -2,12 +2,17 @@
     "version": "2.0.0",
     "configurations": [
         {
-            "type": "lldb",
+            "name": "CMake Build and Debug",
+            "type": "cppdbg",
             "request": "launch",
-            "name": "Launch",
             "program": "${command:cmake.launchTargetPath}",
             "args": [],
-            "cwd": "${workspaceFolder}/build"
+            "stopAtEntry": false,
+            "cwd": "${workspaceFolder}",
+            "environment": [],
+            "externalConsole": false,
+            "MIMode": "lldb",
+            "preLaunchTask": "CMake: build",
         }
     ]
 }

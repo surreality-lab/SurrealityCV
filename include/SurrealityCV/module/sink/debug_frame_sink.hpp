@@ -9,9 +9,9 @@ namespace sink {
      */
     class DebugFrameSink : public scv::Module {
         public:
-        DebugFrameSink(const std::string& json_config = "") {};
+        DebugFrameSink(const std::string& json_config = "") {}
 
-        DataType inputType() const override { return TYPE_FRAME; };
+        DataType inputType() const override { return TYPE_FRAME; }
         DataType outputType() const override { return TYPE_NONE; }
 
         std::shared_ptr<scv::DataPacket> process(

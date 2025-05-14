@@ -2,6 +2,7 @@
 #include <SurrealityCV/module/video/opencv_video_source.hpp>
 #include <SurrealityCV/module/video/frame_extractor.hpp>
 #include <SurrealityCV/module/sink/opencv_window_sink.hpp>
+#include <SurrealityCV/module/sink/debug_frame_sink.hpp>
 #include <SurrealityCV/module/points2d/aruco_detector.hpp>
 #include <SurrealityCV/module/points2d/draw_aruco_markers.hpp>
 
@@ -66,7 +67,9 @@ void moduleRegistrarTest() {
     auto aruco = scv::Module::create("ArucoDetector", "{\"dictionary_type\": 3}");
     auto drawer = scv::Module::create("DrawArucoMarkers", "");
     auto frame_exractor = scv::Module::create("FrameExtractorPoints2D", "");
-    auto end = scv::Module::create("OpenCVWindowSink", "");
+    auto end = scv::Module::create("DebugFrameSink", "");
+
+    auto& factory_map = scv::Module::getFactoryMap();
 
     std::cout << vectorToString(scv::Module::getAvailableModules()) << std::endl;
 
