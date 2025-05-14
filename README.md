@@ -29,3 +29,12 @@ To build for visionOS:
 cmake --preset visionOS
 cmake --build ./build/visionOS
 ```
+
+## TODO
+- Create a callback sink module/figure out some way to get memory back to Unity (thinking right now that's going to be a `SCVBuffer` class so that lifetime
+can be effectively managed)
+- EZMarkerSolve Module (type Points3D)
+- Automatically selected default source module like `DefaultSource` (would be `OpenCVVideoSource` on desktop and `VisionOSMainCameraSource` on VisionOS)
+- MarkedObjectSolve (type Points3D)
+- DodecaPen (hope you like `eigen` and Levenberg-Marquardt!)
+- Fix my inconsistent typing (sometimes I like CamelCase, sometimes I like snake_case)
