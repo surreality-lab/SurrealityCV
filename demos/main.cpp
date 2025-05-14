@@ -5,6 +5,7 @@
 #include <SurrealityCV/module/sink/debug_frame_sink.hpp>
 #include <SurrealityCV/module/points2d/aruco_detector.hpp>
 #include <SurrealityCV/module/points2d/draw_aruco_markers.hpp>
+#include <ostream>
 
 void easyPipelineTest()
 {
@@ -67,9 +68,7 @@ void moduleRegistrarTest() {
     auto aruco = scv::Module::create("ArucoDetector", "{\"dictionary_type\": 3}");
     auto drawer = scv::Module::create("DrawArucoMarkers", "");
     auto frame_exractor = scv::Module::create("FrameExtractorPoints2D", "");
-    auto end = scv::Module::create("DebugFrameSink", "");
-
-    auto& factory_map = scv::Module::getFactoryMap();
+    auto end = scv::Module::create("OpenCVWindowSink", "");
 
     std::cout << vectorToString(scv::Module::getAvailableModules()) << std::endl;
 
@@ -82,8 +81,29 @@ void moduleRegistrarTest() {
     pipeline.run_sync();
 }
 
+void asyncTest() {
+    auto start = scv::Module::create("OpenCVVideoSource", "{\"camera_index\": 0, \"intrinsics\": [[2, 0, 0], [0, 2, 0], [0, 0, 2]]}");
+    auto aruco = scv::Module::create("ArucoDetector", "{\"dictionary_type\": 3}");
+    auto drawer = scv::Module::create("DrawArucoMarkers", "");
+    auto frame_exractor = scv::Module::create("FrameExtractorPoints2D", "");
+    auto end = scv::Module::create("DebugFrameSink", "");
+
+    std::cout << vectorToString(scv::Module::getAvailableModules()) << std::endl;
+
+    auto pipeline = scv::Pipeline();
+    pipeline.add_module(start);
+    pipeline.add_module(aruco);
+    pipeline.add_module(drawer);
+    pipeline.add_module(frame_exractor);
+    pipeline.add_module(end);
+    pipeline.async_start();
+    std::cout << "Error? " << pipeline.async_error() << std::endl;
+    std::cout << "Started? " << pipeline.async_is_running() << std::endl;
+    pipeline.async_wait();
+}
+
 int main(int argc, char const *argv[])
 {
-    moduleRegistrarTest();
+    asyncTest();
     return 0;
 }
