@@ -18,6 +18,8 @@ add_library(${CMAKE_PROJECT_NAME}
     ${CMAKE_SOURCE_DIR}/src/module/sink/opencv_window_sink.cpp
     ${CMAKE_SOURCE_DIR}/src/module/sink/debug_frame_sink.cpp
     ${CMAKE_SOURCE_DIR}/src/capi_singleton.cpp
+    ${CMAKE_SOURCE_DIR}/src/scv_capi.cpp
+    ${CMAKE_SOURCE_DIR}/include/SurrealityCV/scv_capi.h
 )
 target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include")
 
@@ -88,7 +90,7 @@ if (APPLE AND PLATFORM STREQUAL "VISIONOS")
         MACOSX_FRAMEWORK_SHORT_VERSION_STRING ${PROJECT_VERSION}
         MACOSX_FRAMEWORK_BUNDLE_VERSION ${PROJECT_VERSION}
         XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development"
-        # PUBLIC_HEADER "${CMAKE_SOURCE_DIR}/include/SurrealityCV/scv.hpp"
+        PUBLIC_HEADER "${CMAKE_SOURCE_DIR}/include/SurrealityCV/scv_capi.h"
     )
 endif()
 
