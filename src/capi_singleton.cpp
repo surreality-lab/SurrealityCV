@@ -183,3 +183,60 @@ bool scv::capi::CAPISingleton::pipelineRunSync(SCVHandle pl_handle) {
     }
     return false;
 }
+
+bool scv::capi::CAPISingleton::pipelineAsyncStart(scv::capi::SCVHandle pl_handle) {
+    if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
+        return false;
+    }
+    int pl_index = extractHandleValue(pl_handle);
+    if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
+        return false;
+    }
+    pipelines_[pl_index]->async_start();
+    return true;
+}
+
+bool scv::capi::CAPISingleton::pipelineAsyncIsRunning(scv::capi::SCVHandle pl_handle) {
+    if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
+        return false;
+    }
+    int pl_index = extractHandleValue(pl_handle);
+    if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
+        return false;
+    }
+    return pipelines_[pl_index]->async_is_running();
+}
+
+bool scv::capi::CAPISingleton::pipelineAsyncStop(scv::capi::SCVHandle pl_handle) {
+    if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
+        return false;
+    }
+    int pl_index = extractHandleValue(pl_handle);
+    if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
+        return false;
+    }
+    pipelines_[pl_index]->async_stop();
+    return true;
+}
+
+int scv::capi::CAPISingleton::pipelineAsyncError(scv::capi::SCVHandle pl_handle) {
+    if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
+        return -3;
+    }
+    int pl_index = extractHandleValue(pl_handle);
+    if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
+        return -3;
+    }
+    return pipelines_[pl_index]->async_error();
+}
+
+void scv::capi::CAPISingleton::pipelineAsyncWait(scv::capi::SCVHandle pl_handle) {
+    if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
+        return;
+    }
+    int pl_index = extractHandleValue(pl_handle);
+    if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
+        return;
+    }
+    pipelines_[pl_index]->async_wait();
+}

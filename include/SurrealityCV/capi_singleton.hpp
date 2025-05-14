@@ -175,6 +175,48 @@ namespace capi {
              * @return false Encountered an error
              */
             bool pipelineRunSync(SCVHandle pl_handle);
+
+            /**
+             * @brief Starts a new thread for this pipeline to run.
+             * 
+             * @param pl_handle A handle to a pipeline
+             * @return true Start signal sent to pipeline
+             * @return false Invalid handle
+             */
+            bool pipelineAsyncStart(SCVHandle pl_handle);
+
+            /**
+             * @brief Thread-safe check whether the pipeline is running or not.
+             * 
+             * @param pl_handle A handle to the piepline
+             * @return true The pipeline is running
+             * @return false The pipeline is not running or invalid handle
+             */
+            bool pipelineAsyncIsRunning(SCVHandle pl_handle);
+
+            /**
+             * @brief Requests for a pipeline to stop async execution.
+             * 
+             * @param pl_handle A handle to the pipeline
+             * @return true Stop signal successfully sent
+             * @return false Invalid handle
+             */
+            bool pipelineAsyncStop(SCVHandle pl_handle);
+
+            /**
+             * @brief Thread-safe check for a pipeline error while running async.
+             * 
+             * @param pl_handle A handle to the pipeline
+             * @return int -3 for invalid handle, -2 for initialization error, -1 for no error, otherwise the index of the errored module
+             */
+            int pipelineAsyncError(SCVHandle pl_handle);
+
+            /**
+             * @brief Converts an async pipeline to a sync pipeline (or otherwise waits for pipeline to exit).
+             * 
+             * @param pl_handle A handle to the pipeline
+             */
+            void pipelineAsyncWait(SCVHandle pl_handle);
     };
 }
 }
