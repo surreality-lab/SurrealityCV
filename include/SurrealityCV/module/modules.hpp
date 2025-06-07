@@ -18,3 +18,5 @@
 #include <SurrealityCV/module/video/visionos_main_camera_source.hpp>
 
 // Points 3D
+
+#include <SurrealityCV/module/points3d/ez_marker_solve.hpp>

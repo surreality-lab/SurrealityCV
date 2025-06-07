@@ -1,0 +1,41 @@
+#pragma once
+#include <SurrealityCV/datapacket.hpp>
+#include <SurrealityCV/module/common.hpp>
+#include <memory>
+#include <string>
+
+namespace scv {
+namespace points3d {
+    /**
+     * @brief Basic planar marker PnP solve. Markers must come with standard
+     * index * 4 labels. 3D translations and rotations are provided in index * 2
+     * notation (translation then rotation as Rodrigues vector).
+     * 
+     */
+    class EZMarkerSolve : public scv::Module {
+    public:
+        /**
+         * @brief Construct a new EZMarkerSolve module
+         * 
+         * @param json_config Must provide "marker_size" key as the size of a marker.
+         */
+        EZMarkerSolve(const std::string& json_config);
+
+        /**
+         * @brief Construct a new EZMarkerSolve module
+         * 
+         * @param marker_size Size of a given marker.
+         */
+        EZMarkerSolve(float marker_size);
+
+        DataType inputType() const override { return TYPE_POINTS_2D; }
+        DataType outputType() const override { return TYPE_POINTS_3D; }
+
+        std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input) override;
+    private:
+        float marker_size_;
+        std::vector<cv::Point3f> marker_points_;
+    };
+    REGISTER_MODULE(EZMarkerSolve);
+}
+}
