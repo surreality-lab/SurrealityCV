@@ -9,7 +9,7 @@ scv::sink::BufferCallbackSink::BufferCallbackSink(const std::string& json_config
     // Ensure that the callback pointer is an address 
     if (parsed_config.contains("cb_ptr") && parsed_config["cb_ptr"].is_number_integer()) {
         // Get the address as a long long and reinterpret_cast that thing into a function pointer
-        unsigned long long cb_ptr_address = parsed_config["cb_ptr_address"].get<unsigned long long>();
+        unsigned long long cb_ptr_address = parsed_config["cb_ptr"].get<unsigned long long>();
         void (*cb_ptr)(scv::Buffer*) = reinterpret_cast<void (*)(scv::Buffer*)>(cb_ptr_address);
         // Cast it to a nicer std::function
         c_callback_ = cb_ptr;
