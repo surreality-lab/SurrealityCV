@@ -14,3 +14,4 @@
 
 #include <SurrealityCV/module/sink/debug_frame_sink.hpp>
 #include <SurrealityCV/module/sink/opencv_window_sink.hpp>
+#include <SurrealityCV/module/sink/buffer_callback_sink.hpp>

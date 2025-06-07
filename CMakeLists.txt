@@ -9,6 +9,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS True)
 # Basic library configuration
 add_library(${CMAKE_PROJECT_NAME} 
     ${CMAKE_SOURCE_DIR}/src/pipeline.cpp
+    ${CMAKE_SOURCE_DIR}/src/buffer.cpp
     ${CMAKE_SOURCE_DIR}/src/module/common.cpp
     ${CMAKE_SOURCE_DIR}/src/module/video/opencv_video_source.cpp
     ${CMAKE_SOURCE_DIR}/src/module/video/visionos_main_camera_source.cpp
@@ -17,6 +18,7 @@ add_library(${CMAKE_PROJECT_NAME}
     ${CMAKE_SOURCE_DIR}/src/module/points2d/draw_aruco_markers.cpp
     ${CMAKE_SOURCE_DIR}/src/module/sink/opencv_window_sink.cpp
     ${CMAKE_SOURCE_DIR}/src/module/sink/debug_frame_sink.cpp
+    ${CMAKE_SOURCE_DIR}/src/module/sink/buffer_callback_sink.cpp
     ${CMAKE_SOURCE_DIR}/src/capi_singleton.cpp
     ${CMAKE_SOURCE_DIR}/src/scv_capi.cpp
     ${CMAKE_SOURCE_DIR}/include/SurrealityCV/scv_capi.h

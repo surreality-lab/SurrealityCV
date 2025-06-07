@@ -17,7 +17,29 @@ const unsigned int HANDLE_MAX = 0x0FFFFFFF;
  */
 typedef unsigned int SCVHandle;
 
+/**
+ * @brief A buffer which consists of data provided in a series of streams (matrices) of
+ * different types. This is the only unmanaged pointer that is passed to C code, and the
+ * caller must manage buffer lifetime with `scv_buffer_free`.
+ */
+typedef void* SCVBuffer;
 
+/**
+ * @brief The different types a buffer object can have.
+ * 
+ */
+enum SCVBufferType {
+    BYTE,
+    FLOAT,
+    INT,
+    ERROR
+};
+
+/**
+ * @brief A typedef provided for convenience for a buffer callback function pointer.
+ * 
+ */
+typedef void (*SCVBufferCallback)(SCVBuffer);
 
 
 /**
@@ -142,6 +164,69 @@ int scv_pipeline_async_error(SCVHandle pl_handle);
  * @param pl_handle A handle to the pipeline
  */
 void scv_pipeline_async_wait(SCVHandle pl_handle);
+
+
+
+
+/**
+ * @brief Gets the number of streams in a buffer object.
+ * 
+ * @param buf The buffer object.
+ * @return int The number of streams in the buffer.
+ */
+int scv_buffer_get_n_streams(SCVBuffer buf);
+
+/**
+ * @brief Gets the type of a stream within a buffer.
+ * 
+ * @param buf The buffer object.
+ * @param idx The index of the stream.
+ * @return SCVBufferType The type of the stream.
+ */
+SCVBufferType scv_buffer_get_stream_type(SCVBuffer buf, int idx);
+
+/**
+ * @brief Gets the width of a stream within a buffer.
+ * 
+ * @param buf The buffer object.
+ * @param idx The index of the stream.
+ * @return int The width of the stream.
+ */
+int scv_buffer_get_stream_width(SCVBuffer buf, int idx);
+
+/**
+ * @brief Gets the height of a stream within a buffer.
+ * 
+ * @param buf The buffer object.
+ * @param idx The index of the stream.
+ * @return int The height of the stream.
+ */
+int scv_buffer_get_stream_height(SCVBuffer buf, int idx);
+
+/**
+ * @brief Gets the depth of a stream within a buffer.
+ * 
+ * @param buf The buffer object.
+ * @param idx The index of the stream.
+ * @return int The depth of the stream.
+ */
+int scv_buffer_get_stream_depth(SCVBuffer buf, int idx);
+
+/**
+ * @brief Gets the data pointer of a stream within a buffer.
+ * 
+ * @param buf The buffer object.
+ * @param idx The index of the stream.
+ * @return void* A pointer to the data buffer of the stream.
+ */
+void* scv_buffer_get_stream_data_ptr(SCVBuffer buf, int idx);
+
+/**
+ * @brief Frees a buffer once access is no longer needed.
+ * 
+ * @param buf The buffer object.
+ */
+void scv_buffer_free(SCVBuffer buf);
 
 
 #ifdef __cplusplus

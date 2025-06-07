@@ -1,5 +1,6 @@
 #include <SurrealityCV/scv_capi.h>
 #include <SurrealityCV/capi_singleton.hpp>
+#include <SurrealityCV/buffer.hpp>
 
 int scv_get_num_available_modules() {
     return scv::capi::CAPISingleton::getNumAvailableModules();
@@ -51,4 +52,59 @@ int scv_pipeline_async_error(SCVHandle pl_handle) {
 
 void scv_pipeline_async_wait(SCVHandle pl_handle) {
     scv::capi::CAPISingleton::getInstance()->pipelineAsyncWait(pl_handle);
+}
+
+int scv_buffer_get_n_streams(SCVBuffer buf) {
+    scv::Buffer* buffer = static_cast<scv::Buffer*>(buf);
+    return static_cast<int>(buffer->getStreams().size());
+}
+
+SCVBufferType scv_buffer_get_stream_type(SCVBuffer buf, int idx) {
+    scv::Buffer* buffer = static_cast<scv::Buffer*>(buf);
+    auto streams = buffer->getStreams();
+    if (idx < 0 || streams.size() <= idx) {
+        return ERROR;
+    }
+    return static_cast<SCVBufferType>(streams[idx].getType());
+}
+
+int scv_buffer_get_stream_width(SCVBuffer buf, int idx) {
+    scv::Buffer* buffer = static_cast<scv::Buffer*>(buf);
+    auto streams = buffer->getStreams();
+    if (idx < 0 || streams.size() <= idx) {
+        return -1;
+    }
+    return streams[idx].getWidth();
+}
+
+int scv_buffer_get_stream_height(SCVBuffer buf, int idx) {
+    scv::Buffer* buffer = static_cast<scv::Buffer*>(buf);
+    auto streams = buffer->getStreams();
+    if (idx < 0 || streams.size() <= idx) {
+        return -1;
+    }
+    return streams[idx].getHeight();
+}
+
+int scv_buffer_get_stream_depth(SCVBuffer buf, int idx) {
+    scv::Buffer* buffer = static_cast<scv::Buffer*>(buf);
+    auto streams = buffer->getStreams();
+    if (idx < 0 || streams.size() <= idx) {
+        return -1;
+    }
+    return streams[idx].getDepth();
+}
+
+void* scv_buffer_get_stream_data_ptr(SCVBuffer buf, int idx) {
+    scv::Buffer* buffer = static_cast<scv::Buffer*>(buf);
+    auto streams = buffer->getStreams();
+    if (idx < 0 || streams.size() <= idx) {
+        return nullptr;
+    }
+    return streams[idx].getDataPtr();
+}
+
+void scv_buffer_free(SCVBuffer buf) {
+    scv::Buffer* buffer = static_cast<scv::Buffer*>(buf);
+    delete buffer;
 }
