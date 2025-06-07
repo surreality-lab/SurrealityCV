@@ -71,10 +71,10 @@ scv::capi::SCVHandle scv::capi::CAPISingleton::createPipeline() {
     unsigned int free_pos = freeIndex(pipelines_);
     if (free_pos == HANDLE_MAX) {
         pipelines_.push_back(new_pl);
-        return static_cast<unsigned int>(pipelines_.size() - 1);
+        return createHandle(PIPELINE, static_cast<unsigned int>(pipelines_.size() - 1));
     } else {
         pipelines_[free_pos] = new_pl;
-        return free_pos;
+        return createHandle(PIPELINE, free_pos);
     }
 }
 
@@ -129,10 +129,10 @@ scv::capi::SCVHandle scv::capi::CAPISingleton::createModule(const std::string& m
     unsigned int free_pos = freeIndex(modules_);
     if (free_pos == HANDLE_MAX) {
         modules_.push_back(new_module);
-        return static_cast<unsigned int>(modules_.size() - 1);
+        return createHandle(MODULE, static_cast<unsigned int>(modules_.size() - 1));
     } else {
         modules_[free_pos] = new_module;
-        return free_pos;
+        return createHandle(MODULE, free_pos);
     }
 }
 

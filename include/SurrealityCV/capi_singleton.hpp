@@ -1,5 +1,5 @@
 #pragma once
-#include <SurrealityCV/pipeline.hpp>
+#include <SurrealityCV/scv.hpp>
 #include <memory>
 #include <mutex>
 #include <vector>

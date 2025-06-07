@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.30)
-project(SurrealityCV VERSION 1.0 LANGUAGES CXX)
+project(SurrealityCV VERSION 1.0 LANGUAGES C CXX)
 enable_language(CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
@@ -101,4 +101,9 @@ if (BUILD_DEMOS)
         ${CMAKE_SOURCE_DIR}/demos/main.cpp
     )
     target_link_libraries(SurrealityCVDemos ${CMAKE_PROJECT_NAME})
+
+    add_executable(SurrealityCVCDemos
+        ${CMAKE_SOURCE_DIR}/demos/main_c.c
+    )
+    target_link_libraries(SurrealityCVCDemos ${CMAKE_PROJECT_NAME})
 endif()

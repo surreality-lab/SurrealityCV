@@ -183,7 +183,7 @@ int scv_buffer_get_n_streams(SCVBuffer buf);
  * @param idx The index of the stream.
  * @return SCVBufferType The type of the stream.
  */
-SCVBufferType scv_buffer_get_stream_type(SCVBuffer buf, int idx);
+enum SCVBufferType scv_buffer_get_stream_type(SCVBuffer buf, int idx);
 
 /**
  * @brief Gets the width of a stream within a buffer.
