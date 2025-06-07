@@ -73,7 +73,8 @@ To implement a new module in SurrealityCV, follow these steps:
 6. Override `std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input)` with your main module logic
 7. Add `REGISTER_MODULE(YourModuleName);` after your class definition
 8. Add your header file as an include to `SurrealityCV/module/modules.hpp` so that it's seen by the C API
-9. Submit your Pull Request!
+9. Add the module to `CMakeLists.txt`
+10. Submit your Pull Request!
 
 *See `debug_frame_sink.hpp` and/or `aruco_detector.hpp` as examples*
 
