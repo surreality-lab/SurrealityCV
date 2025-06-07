@@ -63,7 +63,7 @@ std::shared_ptr<scv::DataPacket> scv::points2d::ArucoDetector::process(
     p2d->labels.push_back(markerIds[i] * 4 + 2);
     p2d->labels.push_back(markerIds[i] * 4 + 3);
   }
-  p2d->source_frame = frame;
+  p2d->source_frame = std::move(frame);
   // Call the next round of process
   return p2d;
 }
