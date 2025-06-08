@@ -38,36 +38,28 @@ scv::video::OpenCVVideoSource::OpenCVVideoSource(
   int camera_index = 0;
   if (parsed_config.contains("camera_index") &&
       parsed_config["camera_index"].is_number_integer()) {
-    camera_index = parsed_config["camera_index"];
+    camera_index = parsed_config["camera_index"].get<int>();
   }
   bool valid_intrinsics = false;
   // Parse intrinsics
   if (parsed_config.contains("intrinsics") &&
       parsed_config["intrinsics"].is_array() &&
-      parsed_config["intrinsics"].size() == 3) {
+      parsed_config["intrinsics"].size() == 9) {
     // Assume valid
     valid_intrinsics = true;
     // Allocate the matrix
     intrinsics_ = cv::Mat(3, 3, CV_32F);
+    // Iterate over rows
     for (int i = 0; i < 3; i++) {
-      // Get this row
-      nlohmann::json row = parsed_config["intrinsics"][i];
-
-      // Make sure this is a 3 vector
-      if (!row.is_array() || row.size() != 3) {
-        valid_intrinsics = false;
-        break;
-      }
-
-      // Iterate row
+      // Iterate columns within row
       for (int j = 0; j < 3; j++) {
         // Type check
-        if (!row[j].is_number()) {
+        if (!parsed_config["intrinsics"][i * 3 + j].is_number()) {
           valid_intrinsics = false;
           break;
         }
         // assignment
-        intrinsics_.at<float>(i, j) = row[j].get<float>();
+        intrinsics_.at<float>(i, j) = parsed_config["intrinsics"][i * 3 + j].get<float>();
       }
 
       if (!valid_intrinsics) break;
@@ -81,27 +73,20 @@ scv::video::OpenCVVideoSource::OpenCVVideoSource(
   bool valid_extrinsics = false;
   if (parsed_config.contains("extrinsics") &&
       parsed_config["extrinsics"].is_array() &&
-      parsed_config["extrinsics"].size() == 4) {
+      parsed_config["extrinsics"].size() == 16) {
     // Assume valid extrinsics
     valid_extrinsics = true;
     // Allocate
     extrinsics_ = cv::Mat(4, 4, CV_32F);
 
     for (int i = 0; i < 4; i++) {
-      nlohmann::json row = parsed_config["extrinsics"][i];
-
-      if (!row.is_array() || row.size() != 4) {
-        valid_extrinsics = false;
-        break;
-      }
-
       for (int j = 0; j < 4; j++) {
-        if (!row[j].is_number()) {
+        if (!parsed_config["extrinsics"][i * 4 + j].is_number()) {
           valid_extrinsics = false;
           break;
         }
 
-        extrinsics_.at<float>(i, j) = row[j].get<float>();
+        extrinsics_.at<float>(i, j) = parsed_config["extrinsics"][i * 4 + j].get<float>();
       }
 
       if (!valid_extrinsics) break;
@@ -111,7 +96,6 @@ scv::video::OpenCVVideoSource::OpenCVVideoSource(
     extrinsics_ = cv::Mat::eye(cv::Size2i(4, 4), CV_32F);
   }
 
-  std::cout << intrinsics_ << std::endl;
   cap_.open(camera_index);
 }
 
