@@ -47,6 +47,42 @@ int main() {
 }
 ```
 
+A minimal Unity example:
+```cs
+void Start()
+{
+    float[] intrinsics = new float[] {
+        1.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f,
+        0.0f, 0.0f, 1.0f
+    };
+    float[] extrinsics = new float[] {
+        1.0f, 0.0f, 0.0f, 0.0f,
+        0.0f, 1.0f, 0.0f, 0.0f,
+        0.0f, 0.0f, 1.0f, 0.0f,
+        0.0f, 0.0f, 0.0f, 1.0f,
+    };
+    OpenCVVideoSource source = new OpenCVVideoSource(0, intrinsics, extrinsics);
+
+    BufferCallbackSink.BufferCallback bufferCallback = (SurrealityCV.Buffer bf) =>
+    {
+        int streams = bf.GetNumStreams();
+        Debug.Log("Got buffer!");
+        Buffer.BufferStream stream0 = bf.GetStream(0);
+        Debug.Log(stream0.GetWidth());
+        Debug.Log(stream0.GetHeight());
+        Debug.Log(stream0.GetDepth());
+    };
+
+    BufferCallbackSink sink = new FrameBufferCallbackSink(bufferCallback);
+
+    pl = new Pipeline();
+    pl.AddModule(source);
+    pl.AddModule(sink);
+    pl.Start();
+}
+```
+
 ## Building SurrealityCV
 The SurrealityCV project is built with CMake with presets for major platforms. To build for Desktop:
 ```bash
@@ -81,11 +117,12 @@ To implement a new module in SurrealityCV, follow these steps:
 ## TODO
 - ✅ Create a callback sink module/figure out some way to get memory back to Unity (thinking right now that's going to be a `SCVBuffer` class so that lifetime
 can be effectively managed)
-- EZMarkerSolve Module (type Points3D)
+- ✅ *(kinda, untested)* EZMarkerSolve Module (type Points3D)
 - Automatically selected default source module like `DefaultSource` (would be `OpenCVVideoSource` on desktop and `VisionOSMainCameraSource` on VisionOS)
 - MarkedObjectSolve (type Points3D)
 - DodecaPen (hope you like `eigen` and Levenberg-Marquardt!)
 - Fix my inconsistent typing (sometimes I like CamelCase, sometimes I like snake_case)
 - Don't return instance `std::vector` objects by value, return them as a `const std::vector<T>&` because returning them by value may incur a copy (specifically in get modules functions)
 - Convert sinks to be passthrough
-- Unity plugin
+- ✅ Unity plugin
+- Add the rest of the created modules to the Unity code
