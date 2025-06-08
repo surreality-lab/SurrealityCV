@@ -1,0 +1,11 @@
+{
+    "name": "edu.pitt.surreality.surrealitycv",
+    "version": "1.0.0",
+    "displayName": "SurrealityCV",
+    "description": "Multiplatform computer vision tools for mixed reality",
+    "unity": "6000.0",
+    "author": {
+        "name": "Surreality Lab",
+        "email": "SCI-surreality-dev@pitt.edu"
+    }
+}
