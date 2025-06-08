@@ -126,3 +126,4 @@ can be effectively managed)
 - Convert sinks to be passthrough
 - ✅ Unity plugin
 - Add the rest of the created modules to the Unity code
+- Determine whether it makes more sense for `BufferCallbackSink` to create a new thread to call the callback. Calling it synchronously might cause the main processing thread to block. 
