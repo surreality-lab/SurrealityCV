@@ -71,7 +71,7 @@ std::string vectorToString(const std::vector<std::string>& vec) {
 }
 
 void moduleRegistrarTest() {
-    auto start = scv::Module::create("OpenCVVideoSource", "{\"camera_index\": 0, \"intrinsics\": [[2, 0, 0], [0, 2, 0], [0, 0, 2]]}");
+    auto start = scv::Module::create("OpenCVVideoSource", "{\"camera_index\": 1, \"intrinsics\": [2, 0, 0, 0, 2, 0, 0, 0, 2], \"extrinsics\": [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]}");
     auto aruco = scv::Module::create("ArucoDetector", "{\"dictionary_type\": 3}");
     auto drawer = scv::Module::create("DrawArucoMarkers", "");
     auto frame_exractor = scv::Module::create("FrameExtractorPoints2D", "");
@@ -89,7 +89,7 @@ void moduleRegistrarTest() {
 }
 
 void asyncTest() {
-    auto start = scv::Module::create("OpenCVVideoSource", "{\"camera_index\": 0, \"intrinsics\": [[2, 0, 0], [0, 2, 0], [0, 0, 2]]}");
+    auto start = scv::Module::create("OpenCVVideoSource", "{\"camera_index\": 1, \"intrinsics\": [[2, 0, 0], [0, 2, 0], [0, 0, 2]]}");
     auto aruco = scv::Module::create("ArucoDetector", "{\"dictionary_type\": 3}");
     auto drawer = scv::Module::create("DrawArucoMarkers", "");
     auto frame_exractor = scv::Module::create("FrameExtractorPoints2D", "");
