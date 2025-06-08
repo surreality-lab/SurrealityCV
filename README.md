@@ -68,7 +68,7 @@ To implement a new module in SurrealityCV, follow these steps:
     * `sink` is for outputting data from the pipeline. Currently, sinks produce `nullptr`, but in practice they should be passthrough (ex: OpenCV window, `BufferCallbackSink`, NDI output, etc.)
 2. Create a header file in the proper folder under `include/SurrealityCV/module` with the name of your module
 3. Create a class that extends `scv::Module` in the proper namespace
-4. Create a JSON configuration constructor that takes type `const std::string& json_config`
+4. Create a JSON configuration constructor that takes type `const std::string& json_config` *Note: Unity's JSON serialization module only supports a subset of the standard. Please ensure it is compatible.*
 5. Override `inputType()` and `outputType()` accordingly
 6. Override `std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input)` with your main module logic
 7. Add `REGISTER_MODULE(YourModuleName);` after your class definition
