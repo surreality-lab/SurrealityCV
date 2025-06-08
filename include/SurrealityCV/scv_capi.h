@@ -25,7 +25,7 @@ typedef unsigned int SCVHandle;
 typedef void* SCVBuffer;
 
 /**
- * @brief The different types a buffer object can have.
+ * @brief The different types a buffer stream object can have.
  * 
  */
 enum SCVBufferType {
