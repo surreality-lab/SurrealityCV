@@ -13,6 +13,17 @@
             }
         },
         {
+            "name": "windows",
+            "displayName": "Build desktop DLL for Windows",
+            "generator": "Visual Studio 17 2022",
+            "binaryDir": "${sourceDir}/build/${presetName}",
+            "cacheVariables": {
+                "PLATFORM": "DESKTOP",
+                "BUILD_DEMOS": true,
+                "CMAKE_BUILD_TYPE": "Debug"
+            }
+        },
+        {
             "name": "visionOS",
             "displayName": "Build visionOS Framework",
             "description": "Builds the visionOS .framework file",

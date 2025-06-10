@@ -47,6 +47,19 @@ if (APPLE AND PLATFORM STREQUAL "DESKTOP")
     )
 endif() 
 
+# Windows build instructions
+if (WIN32)
+    
+    # Linking/including OpenCV 
+    find_package( OpenCV REQUIRED )
+    include_directories( ${OpenCV_INCLUDE_DIRS} )
+    target_link_libraries(${CMAKE_PROJECT_NAME} ${OpenCV_LIBS})
+
+    target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC
+        SUR_PLATFORM_DESKTOP
+    )
+endif()
+
 # visionOS build instructions
 if (APPLE AND PLATFORM STREQUAL "VISIONOS")
     set(CMAKE_SYSTEM_NAME visionOS)
