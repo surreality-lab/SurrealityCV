@@ -1,6 +1,7 @@
 #pragma once
 #include <memory>
 #include <opencv2/opencv.hpp>
+#include <vector>
 
 namespace scv {
 
@@ -13,6 +14,7 @@ enum DataType {
   TYPE_FRAME,
   TYPE_POINTS_2D,
   TYPE_POINTS_3D,
+  TYPE_POSES_3D,
   TYPE_FLOAT
 };
 
@@ -116,6 +118,34 @@ public:
   std::shared_ptr<Frame> source_frame;
 
   DataType type() const override { return TYPE_POINTS_3D; }
+};
+
+class Poses3D : public DataPacket {
+public:
+  /**
+   * @brief The translations of the objects in X, Y, Z form.
+   * 
+   */
+  std::vector<cv::Point3f> translations;
+  /**
+   * @brief The rotations of the objects in Rodrigues vector form.
+   * 
+   */
+  std::vector<cv::Point3f> rotations;
+  /**
+   * @brief Labels for the points as integers. May represent marker IDs or some
+   * other value.
+   *
+   */
+  std::vector<int> labels;
+  /**
+   * @brief The source frame from which these points were selected. May be
+   * nullptr.
+   *
+   */
+  std::shared_ptr<Frame> source_frame;
+
+  DataType type() const override { return TYPE_POSES_3D; }
 };
 
 } // namespace scv

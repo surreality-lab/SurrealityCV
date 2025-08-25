@@ -29,7 +29,7 @@ namespace points3d {
         EZMarkerSolve(float marker_size);
 
         DataType inputType() const override { return TYPE_POINTS_2D; }
-        DataType outputType() const override { return TYPE_POINTS_3D; }
+        DataType outputType() const override { return TYPE_POSES_3D; }
 
         std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input) override;
     private:

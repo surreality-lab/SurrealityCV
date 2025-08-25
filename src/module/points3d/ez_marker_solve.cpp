@@ -1,6 +1,8 @@
+#include "SurrealityCV/datapacket.hpp"
 #include <SurrealityCV/module/points3d/ez_marker_solve.hpp>
 #include <opencv2/calib3d.hpp>
 #include <nlohmann/json.hpp>
+#include <vector>
 
 scv::points3d::EZMarkerSolve::EZMarkerSolve(const std::string& json_config) {
     auto parsed_config = nlohmann::json::parse(json_config);
@@ -47,10 +49,12 @@ std::shared_ptr<scv::DataPacket> scv::points3d::EZMarkerSolve::process(std::shar
     cv::Mat extrinsics = p2d->source_frame->extrinsics;
 
     // Vector for output points and labels
-    std::vector<cv::Point3f> output_points;
+    std::vector<cv::Point3f> output_translations;
+    std::vector<cv::Point3f> output_rotations;
     std::vector<int> labels;
-    output_points.reserve(markerIds.size() * 2);
-    labels.reserve(markerIds.size() * 2);
+    output_translations.reserve(markerIds.size());
+    output_rotations.reserve(markerIds.size());
+    labels.reserve(markerIds.size());
 
     for (int i = 0; i < markerIds.size(); i++) {
         cv::Mat rvec;
@@ -89,16 +93,15 @@ std::shared_ptr<scv::DataPacket> scv::points3d::EZMarkerSolve::process(std::shar
         rot.x = rvec.at<float>(0);
         rot.y = rvec.at<float>(1);
         rot.y = rvec.at<float>(2);
-        output_points.push_back(trans);
-        output_points.push_back(rot);
-        // 0 is translation, 1 is rotation
-        labels.push_back(markerIds[i] * 2);
-        labels.push_back(markerIds[i] * 2 + 1);
+        output_translations.push_back(trans);
+        output_rotations.push_back(rot);
+        labels.push_back(markerIds[i]);
     }
 
     // Craft the points 3d
-    std::shared_ptr<scv::Points3D> toReturn = std::make_shared<scv::Points3D>();
-    toReturn->points = output_points;
+    std::shared_ptr<scv::Poses3D> toReturn = std::make_shared<scv::Poses3D>();
+    toReturn->translations = output_translations;
+    toReturn->rotations = output_rotations;
     toReturn->labels = labels;
     toReturn->source_frame = std::move(p2d->source_frame);
     
