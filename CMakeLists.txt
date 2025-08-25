@@ -24,6 +24,7 @@ add_library(${CMAKE_PROJECT_NAME}
     ${CMAKE_SOURCE_DIR}/src/module/sink/buffer_callback_sink.cpp
 
     ${CMAKE_SOURCE_DIR}/src/module/points3d/ez_marker_solve.cpp
+    ${CMAKE_SOURCE_DIR}/src/module/points3d/draw_poses.cpp
     
     ${CMAKE_SOURCE_DIR}/src/capi_singleton.cpp
     ${CMAKE_SOURCE_DIR}/src/scv_capi.cpp
