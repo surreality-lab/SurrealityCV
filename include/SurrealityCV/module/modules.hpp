@@ -20,3 +20,4 @@
 // Pose 3D
 
 #include <SurrealityCV/module/pose3d/ez_marker_solve.hpp>
+#include <SurrealityCV/module/pose3d/draw_poses.hpp>
