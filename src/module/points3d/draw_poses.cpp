@@ -15,13 +15,28 @@ scv::points3d::DrawPoses::DrawPoses(const std::string& json_config) {
     thickness_ = frame_thickness;
 }
 
+scv::points3d::DrawPoses::DrawPoses(float length, int thickness) {
+    length_ = length;
+    thickness_ = thickness;
+}
+
+scv::points3d::DrawPoses::DrawPoses(float length) {
+    length_ = length;
+    thickness_ = 3;
+}
+
+scv::points3d::DrawPoses::DrawPoses() {
+    length_ = 0.05;
+    thickness_ = 3;
+}
+
 std::shared_ptr<scv::DataPacket> scv::points3d::DrawPoses::process(std::shared_ptr<scv::DataPacket> input) {
     auto poses3d = std::dynamic_pointer_cast<scv::Poses3D>(input);
     if (!poses3d) return nullptr;
 
     // Create the new frame
     std::shared_ptr<scv::Poses3D> new_frame = std::make_shared<scv::Poses3D>();
-    new_frame->source_frame = poses3d->source_frame;
+    new_frame->source_frame = std::move(poses3d->source_frame);
     
     // For each object with a pose
     // Assuming empty distortion

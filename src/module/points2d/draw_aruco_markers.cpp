@@ -6,7 +6,7 @@ std::shared_ptr<scv::DataPacket> scv::points2d::DrawArucoMarkers::process(
   if (!p2d) return nullptr;
   // Create the new frame
   std::shared_ptr<scv::Points2D> new_frame = std::make_shared<scv::Points2D>();
-  new_frame->source_frame = p2d->source_frame;
+  new_frame->source_frame = std::move(p2d->source_frame);
   // Reshape the input
   std::vector<int> markerIds;
   std::vector<std::vector<cv::Point2f>> markerCorners;

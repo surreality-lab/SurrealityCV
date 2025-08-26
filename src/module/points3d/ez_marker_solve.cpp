@@ -100,9 +100,9 @@ std::shared_ptr<scv::DataPacket> scv::points3d::EZMarkerSolve::process(std::shar
 
     // Craft the points 3d
     std::shared_ptr<scv::Poses3D> toReturn = std::make_shared<scv::Poses3D>();
-    toReturn->translations = output_translations;
-    toReturn->rotations = output_rotations;
-    toReturn->labels = labels;
+    toReturn->translations = std::move(output_translations);
+    toReturn->rotations = std::move(output_rotations);
+    toReturn->labels = std::move(labels);
     toReturn->source_frame = std::move(p2d->source_frame);
     
     // Return it!

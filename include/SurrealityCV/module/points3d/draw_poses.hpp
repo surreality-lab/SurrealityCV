@@ -13,6 +13,9 @@ namespace points3d {
 class DrawPoses : public scv::Module {
 public:
   DrawPoses(const std::string &json_config);
+  DrawPoses(float length, int thickness);
+  DrawPoses(float length);
+  DrawPoses();
 
   scv::DataType inputType() const override { return TYPE_POSES_3D; }
   scv::DataType outputType() const override { return TYPE_POSES_3D; }
