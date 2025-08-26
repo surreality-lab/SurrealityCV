@@ -59,3 +59,7 @@ std::shared_ptr<scv::DataPacket> scv::sink::Points2DCallbackSink::process(std::s
 std::shared_ptr<scv::DataPacket> scv::sink::Points3DCallbackSink::process(std::shared_ptr<scv::DataPacket> input) {
     return processType<scv::Points3D>(input);
 }
+
+std::shared_ptr<scv::DataPacket> scv::sink::Poses3DCallbackSink::process(std::shared_ptr<scv::DataPacket> input) {
+    return processType<scv::Poses3D>(input);
+}

@@ -124,5 +124,28 @@ namespace sink {
         std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input) override;
     };
     REGISTER_MODULE(Points3DCallbackSink);
+
+    class Poses3DCallbackSink : public BufferCallbackSink {
+    public:
+        /**
+         * @brief Construct a new buffer callback sink module.
+         *
+         * @param json_config Must contain the key "cb_ptr" holding the pointer to a callback function as an integer.
+         */
+        Poses3DCallbackSink(const std::string& json_config) : BufferCallbackSink(json_config) {}
+
+        /**
+         * @brief Construct a new buffer callback sink module.
+         *
+         * @param cb A callback function.
+         */
+        Poses3DCallbackSink(std::function<void (std::unique_ptr<scv::Buffer>)> cb) : BufferCallbackSink(cb) {}
+
+        DataType inputType() const override { return TYPE_POSES_3D; }
+        DataType outputType() const override { return TYPE_POSES_3D; }
+
+        std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input) override;
+    };
+    REGISTER_MODULE(Poses3DCallbackSink);
 }
 }
