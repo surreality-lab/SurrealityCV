@@ -12,7 +12,7 @@ std::shared_ptr<scv::DataPacket> scv::sink::OpenCVWindowSink::process(std::share
   cv::imshow("Output", frame->image);
   cv::waitKey(1);
 
-  return nullptr;
+  return std::move(frame);
 }
 
 #endif

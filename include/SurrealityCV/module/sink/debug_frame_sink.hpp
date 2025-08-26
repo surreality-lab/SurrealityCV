@@ -12,7 +12,7 @@ namespace sink {
         DebugFrameSink(const std::string& json_config = "") {}
 
         DataType inputType() const override { return TYPE_FRAME; }
-        DataType outputType() const override { return TYPE_NONE; }
+        DataType outputType() const override { return TYPE_FRAME; }
 
         std::shared_ptr<scv::DataPacket> process(
             std::shared_ptr<scv::DataPacket> input) override;

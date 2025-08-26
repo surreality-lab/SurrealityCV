@@ -23,5 +23,5 @@ std::shared_ptr<scv::DataPacket> scv::sink::DebugFrameSink::process(std::shared_
     std::cout << "Timestamp: " << frame->timestamp << std::endl;
     std::cout << std::endl;
 
-    return nullptr;
+    return std::move(frame);
 }

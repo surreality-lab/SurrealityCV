@@ -15,7 +15,7 @@ class OpenCVWindowSink : public scv::Module {
   ~OpenCVWindowSink();
 
   DataType inputType() const override { return TYPE_FRAME; }
-  DataType outputType() const override { return TYPE_NONE; }
+  DataType outputType() const override { return TYPE_FRAME; }
 
   std::shared_ptr<scv::DataPacket> process(
       std::shared_ptr<DataPacket> input) override;

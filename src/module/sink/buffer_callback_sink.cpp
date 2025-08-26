@@ -44,7 +44,7 @@ std::shared_ptr<scv::DataPacket> scv::sink::BufferCallbackSink::processType(std:
         cpp_callback_(std::move(buf));
     }
 
-    return nullptr;
+    return std::move(input);
 }
 
 std::shared_ptr<scv::DataPacket> scv::sink::FrameBufferCallbackSink::process(std::shared_ptr<scv::DataPacket> input) {

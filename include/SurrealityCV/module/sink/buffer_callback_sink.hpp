@@ -40,8 +40,6 @@ namespace sink {
          */
         void setCallback(std::function<void (std::unique_ptr<scv::Buffer>)> callback); // From CXX raw pointers shouldn't  be used... - GH
 
-        DataType outputType() const override { return TYPE_NONE; } // All output none, they're sinks
-
         protected:
         /**
          * @brief Crafts the buffer based on the type specified in the template and calls the callback.
@@ -75,6 +73,7 @@ namespace sink {
         FrameBufferCallbackSink(std::function<void (std::unique_ptr<scv::Buffer>)> cb) : BufferCallbackSink(cb) {}
 
         DataType inputType() const override { return TYPE_FRAME; }
+        DataType outputType() const override { return TYPE_FRAME; }
 
         std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input) override;
     };
@@ -97,6 +96,7 @@ namespace sink {
         Points2DCallbackSink(std::function<void (std::unique_ptr<scv::Buffer>)> cb) : BufferCallbackSink(cb) {}
 
         DataType inputType() const override { return TYPE_POINTS_2D; }
+        DataType outputType() const override { return TYPE_POINTS_2D; }
 
         std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input) override;
     };
@@ -119,6 +119,7 @@ namespace sink {
         Points3DCallbackSink(std::function<void (std::unique_ptr<scv::Buffer>)> cb) : BufferCallbackSink(cb) {}
 
         DataType inputType() const override { return TYPE_POINTS_3D; }
+        DataType outputType() const override { return TYPE_POINTS_3D; }
 
         std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input) override;
     };
