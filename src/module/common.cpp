@@ -1,3 +1,4 @@
+#include <map>
 #include <SurrealityCV/module/common.hpp>
 
 std::shared_ptr<scv::Module> scv::Module::create(const std::string& type, const std::string& json_config) {
