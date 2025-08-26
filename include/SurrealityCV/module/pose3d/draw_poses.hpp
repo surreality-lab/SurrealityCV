@@ -5,7 +5,7 @@
 #include <string>
 
 namespace scv {
-namespace points3d {
+namespace pose3d {
 /**
  * @brief A module that draws poses from a previous module on the source_frame.
  *
@@ -28,5 +28,5 @@ private:
     int thickness_;
 };
 REGISTER_MODULE(DrawPoses);
-} // namespace points3d
+} // namespace pose3d
 } // namespace scv

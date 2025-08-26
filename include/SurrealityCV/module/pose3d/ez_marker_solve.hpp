@@ -5,7 +5,7 @@
 #include <string>
 
 namespace scv {
-namespace points3d {
+namespace pose3d {
     /**
      * @brief Basic planar marker PnP solve with IPPE. Markers must come with standard
      * index * 4 labels. 3D translations and rotations are provided in index * 2

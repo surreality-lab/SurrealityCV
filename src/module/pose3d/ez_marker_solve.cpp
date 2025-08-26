@@ -1,10 +1,10 @@
 #include "SurrealityCV/datapacket.hpp"
-#include <SurrealityCV/module/points3d/ez_marker_solve.hpp>
+#include <SurrealityCV/module/pose3d/ez_marker_solve.hpp>
 #include <opencv2/calib3d.hpp>
 #include <nlohmann/json.hpp>
 #include <vector>
 
-scv::points3d::EZMarkerSolve::EZMarkerSolve(const std::string& json_config) {
+scv::pose3d::EZMarkerSolve::EZMarkerSolve(const std::string& json_config) {
     auto parsed_config = nlohmann::json::parse(json_config);
     if (parsed_config.contains("marker_size") && parsed_config["marker_size"].is_number()) {
         EZMarkerSolve(parsed_config["marker_size"].get<float>());
@@ -14,7 +14,7 @@ scv::points3d::EZMarkerSolve::EZMarkerSolve(const std::string& json_config) {
     }
 }
 
-scv::points3d::EZMarkerSolve::EZMarkerSolve(float marker_size) : marker_size_(marker_size) {
+scv::pose3d::EZMarkerSolve::EZMarkerSolve(float marker_size) : marker_size_(marker_size) {
     marker_points_ = {
         {-marker_size_ / 2, marker_size_ / 2, 0},
         {marker_size_ / 2, marker_size_ / 2, 0},
@@ -23,7 +23,7 @@ scv::points3d::EZMarkerSolve::EZMarkerSolve(float marker_size) : marker_size_(ma
     };
 }
 
-std::shared_ptr<scv::DataPacket> scv::points3d::EZMarkerSolve::process(std::shared_ptr<scv::DataPacket> input) {
+std::shared_ptr<scv::DataPacket> scv::pose3d::EZMarkerSolve::process(std::shared_ptr<scv::DataPacket> input) {
     auto p2d = std::dynamic_pointer_cast<scv::Points2D>(input);
     if (!p2d) return nullptr;
 

@@ -17,6 +17,6 @@
 #include <SurrealityCV/module/video/frame_extractor.hpp>
 #include <SurrealityCV/module/video/visionos_main_camera_source.hpp>
 
-// Points 3D
+// Pose 3D
 
-#include <SurrealityCV/module/points3d/ez_marker_solve.hpp>
+#include <SurrealityCV/module/pose3d/ez_marker_solve.hpp>

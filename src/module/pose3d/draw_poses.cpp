@@ -1,7 +1,7 @@
-#include <SurrealityCV/module/points3d/draw_poses.hpp>
+#include <SurrealityCV/module/pose3d/draw_poses.hpp>
 #include <nlohmann/json.hpp>
 
-scv::points3d::DrawPoses::DrawPoses(const std::string& json_config) {
+scv::pose3d::DrawPoses::DrawPoses(const std::string& json_config) {
     auto parsed_config = nlohmann::json::parse(json_config);
     float frame_length = 0.05;
     if (parsed_config.contains("length") && parsed_config["length"].is_number()) {
@@ -15,22 +15,22 @@ scv::points3d::DrawPoses::DrawPoses(const std::string& json_config) {
     thickness_ = frame_thickness;
 }
 
-scv::points3d::DrawPoses::DrawPoses(float length, int thickness) {
+scv::pose3d::DrawPoses::DrawPoses(float length, int thickness) {
     length_ = length;
     thickness_ = thickness;
 }
 
-scv::points3d::DrawPoses::DrawPoses(float length) {
+scv::pose3d::DrawPoses::DrawPoses(float length) {
     length_ = length;
     thickness_ = 3;
 }
 
-scv::points3d::DrawPoses::DrawPoses() {
+scv::pose3d::DrawPoses::DrawPoses() {
     length_ = 0.05;
     thickness_ = 3;
 }
 
-std::shared_ptr<scv::DataPacket> scv::points3d::DrawPoses::process(std::shared_ptr<scv::DataPacket> input) {
+std::shared_ptr<scv::DataPacket> scv::pose3d::DrawPoses::process(std::shared_ptr<scv::DataPacket> input) {
     auto poses3d = std::dynamic_pointer_cast<scv::Poses3D>(input);
     if (!poses3d) return nullptr;
 
