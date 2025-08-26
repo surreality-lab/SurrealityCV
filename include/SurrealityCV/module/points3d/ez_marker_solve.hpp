@@ -7,7 +7,7 @@
 namespace scv {
 namespace points3d {
     /**
-     * @brief Basic planar marker PnP solve. Markers must come with standard
+     * @brief Basic planar marker PnP solve with IPPE. Markers must come with standard
      * index * 4 labels. 3D translations and rotations are provided in index * 2
      * notation (translation then rotation as Rodrigues vector).
      * 
