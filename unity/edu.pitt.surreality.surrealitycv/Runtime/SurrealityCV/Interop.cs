@@ -2,26 +2,13 @@ using System;
 using System.Runtime.InteropServices;
 using System.Text;
 
-/**
-Running list of things that make me dislike C#:
-1. Lack of preprocessor defines (why give me an #if when I can't #define????) 
-2. Lack of typedefs (and even `using` at the namespace level doesn't work here!)
-3. Default marshalling strings as BStr (legacy COM code persists...)
-4. XML comments, like???
-5. Ugly #if directive formatting
-6. NO UNIONS??? THIS IS A C-BASED LANGUAGE!!??
-7. No 2D array JSON serialization. Time to reformat :(
-
-- GH
-*/
-
 namespace SurrealityCV
 {
 
     /// <summary>
     /// Interop functions that call into the unmanaged SurrealityCV C++ code.
     /// </summary>
-    public class Interop
+    public static class Interop
     {
         /// <summary>
         /// The different types a buffer stream object can have.

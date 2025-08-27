@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace SurrealityCV
 {
@@ -7,13 +8,13 @@ namespace SurrealityCV
     /// A computer vision pipeline made up of modules that each
     /// perform a discrete action.
     /// </summary>
-    public class Pipeline
+    public class Pipeline : IDisposable
     {
         /// <summary>
         /// A pipeline error, or no error, with information about the error
         /// and the module that caused it.
         /// </summary>
-        public class PipelineError
+        public sealed class PipelineError
         {
             public enum PipelineErrorType
             {
@@ -23,69 +24,80 @@ namespace SurrealityCV
                 MODULE_ERROR
             }
 
-            public PipelineErrorType errorType { get; private set; }
-            public Module erroringModule { get; private set; }
+            public PipelineErrorType ErrorType { get; private set; }
+            public Module.Module ErroringModule { get; private set; }
 
             public PipelineError(Pipeline pl, int err)
             {
                 switch (err)
                 {
                     case -3:
-                        errorType = PipelineErrorType.INVALID_HANDLE;
-                        erroringModule = null;
+                        ErrorType = PipelineErrorType.INVALID_HANDLE;
+                        ErroringModule = null;
                         break;
                     case -2:
-                        errorType = PipelineErrorType.INITIALIZATION_ERROR;
-                        erroringModule = null;
+                        ErrorType = PipelineErrorType.INITIALIZATION_ERROR;
+                        ErroringModule = null;
                         break;
                     case -1:
-                        errorType = PipelineErrorType.NONE;
-                        erroringModule = null;
+                        ErrorType = PipelineErrorType.NONE;
+                        ErroringModule = null;
                         break;
                     default:
-                        errorType = PipelineErrorType.MODULE_ERROR;
-                        erroringModule = pl.modules[err];
+                        ErrorType = PipelineErrorType.MODULE_ERROR;
+                        ErroringModule = (err >= 0 && err < pl.modules.Count) ? pl.modules[err] : null;
                         break;
                 }
             }
         }
 
-        public readonly Handle handle;
-        public List<Module> modules { get; private set; }
-
+        private PipelineHandle handle;
+        private readonly List<Module.Module> modules = new();
+        
         /// <summary>
         /// Creates a new empty pipeline.
         /// </summary>
-        /// <exception cref="Exception">There was an error creating the pipeline.</exception>
         public Pipeline()
         {
-            handle = new Handle(Interop.scv_create_pipeline());
-            if (handle.GetError().HasValue)
-            {
-                throw new Exception("Error creating pipeline: " + handle.GetError().Value.ToString());
-            }
-            modules = new();
+            uint raw = Interop.scv_create_pipeline();
+            handle = new PipelineHandle(raw);
         }
 
-        ~Pipeline()
+        #region IDisposable Support
+
+        private int disposed;
+
+        public void Dispose()
         {
-            if (handle != null)
-            {
-                Interop.scv_destroy_pipeline(handle.rawHandle);
-            }
+            if (Interlocked.Exchange(ref disposed, 1) != 0) return;
+
+            handle?.Dispose();
+            handle = null;
+            
+            modules.Clear();
+            GC.SuppressFinalize(this);
         }
+        
+        private void ThrowIfDisposed()
+        {
+            if (disposed != 0) throw new ObjectDisposedException(nameof(Pipeline));
+        }
+        
+        #endregion
 
         /// <summary>
         /// Adds a module to the pipeline.
         /// </summary>
         /// <param name="module">The module to add</param>
         /// <exception cref="Exception">There was an error adding the module to the pipeline</exception>
-        public void AddModule(Module module)
+        public void AddModule(Module.Module module)
         {
-            if (!Interop.scv_add_module_to_pipeline(module.handle.rawHandle, handle.rawHandle))
-            {
+            ThrowIfDisposed();
+            if (module is null) throw new ArgumentNullException(nameof(module));
+            
+            if (!Interop.scv_add_module_to_pipeline(module.handle.UIntValue, handle.UIntValue)) 
                 throw new Exception("Could not add module to pipeline. I/O type mismatch?");
-            }
+
             modules.Add(module);
         }
 
@@ -94,7 +106,8 @@ namespace SurrealityCV
         /// </summary>
         public void Start()
         {
-            Interop.scv_pipeline_async_start(handle.rawHandle);
+            ThrowIfDisposed();
+            Interop.scv_pipeline_async_start(handle.UIntValue);
         }
 
         /// <summary>
@@ -103,7 +116,8 @@ namespace SurrealityCV
         /// <returns>true if the pipeline is running, false otherwise</returns>
         public bool IsRunning()
         {
-            return Interop.scv_pipeline_async_is_running(handle.rawHandle);
+            ThrowIfDisposed();
+            return Interop.scv_pipeline_async_is_running(handle.UIntValue);
         }
 
         /// <summary>
@@ -111,17 +125,17 @@ namespace SurrealityCV
         /// </summary>
         public void Stop()
         {
-            Interop.scv_pipeline_async_stop(handle.rawHandle);
+            ThrowIfDisposed();
+            Interop.scv_pipeline_async_stop(handle.UIntValue);
         }
 
         /// <summary>
-        /// Waits for the pipeline to finish execution. Make sure
-        /// to call `Stop()` before this function, otherwise the main
-        /// thread will block!
+        /// Waits for the pipeline to finish execution. Call <see cref="Stop"/> first or this will block.
         /// </summary>
         public void Wait()
         {
-            Interop.scv_pipeline_async_wait(handle.rawHandle);
+            ThrowIfDisposed();
+            Interop.scv_pipeline_async_wait(handle.UIntValue);
         }
 
         /// <summary>
@@ -130,7 +144,9 @@ namespace SurrealityCV
         /// <returns>A PipelineError with information about the error status of the pipeline</returns>
         public PipelineError GetErrorStatus()
         {
-            return new PipelineError(this, Interop.scv_pipeline_async_error(handle.rawHandle));
+            ThrowIfDisposed();
+            int code = Interop.scv_pipeline_async_error(handle.UIntValue);
+            return new PipelineError(this, code);
         }
     }
 }

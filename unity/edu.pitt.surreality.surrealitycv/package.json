@@ -1,0 +1,14 @@
+{
+  "name": "edu.pitt.surreality.surrealitycv",
+  "version": "1.0.0",
+  "displayName": "SurrealityCV",
+  "description": "SurrealityCV is an extensible, multiplatform native plugin for Unity that provides computer vision functionality. The primary focus of the plugin is for fiducial marker tracking, registration, and low-latency streaming.",
+  "unity": "6000.0",
+  "unityRelease": "34f1",
+  "documentationUrl": "https://github.com/surreality-lab/SurrealityCV",
+  "author": {
+    "name": "Surreality Lab",
+    "email": "SCI-surreality-dev@pitt.edu",
+    "url": "https://surreality.pitt.edu"
+  }
+}
