@@ -39,11 +39,6 @@ namespace SurrealityCV.Module.Sink
         private GCHandle unmanagedCbHandle;
 
         /// <summary>
-        /// Integer for thread-safe dispose. 0 is false, 1 is true
-        /// </summary>
-        private int disposed;
-
-        /// <summary>
         /// Creates a new BufferCallbackSink module
         /// </summary>
         /// <param name="moduleName">The name of the specific BufferCallbackSink module to create.</param>
@@ -94,6 +89,11 @@ namespace SurrealityCV.Module.Sink
         
         #region IDisposable Support
 
+        /// <summary>
+        /// Integer for thread-safe dispose. 0 is false, 1 is true
+        /// </summary>
+        private int disposed;
+        
         ~BufferCallbackSink()
         {
             Dispose(false);
