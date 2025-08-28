@@ -2,19 +2,19 @@
 #include <SurrealityCV/datapacket.hpp>
 #include <SurrealityCV/module/common.hpp>
 
-namespace scv {
-namespace video {
+
+namespace scv::video {
 /**
  * @brief Dead simple wrapper module that extracts the source frame from
  * a scv::Points2D.
  *
  */
-class FrameExtractorPoints2D : public scv::Module {
+class FrameExtractorPoints2D final : public scv::Module {
  public:
-  FrameExtractorPoints2D(const std::string& json_config = "") {};
+  explicit FrameExtractorPoints2D(const std::string& json_config = "") {};
 
-  DataType inputType() const override { return TYPE_POINTS_2D; }
-  DataType outputType() const override { return TYPE_FRAME; }
+  [[nodiscard]] DataType inputType() const override { return TYPE_POINTS_2D; }
+  [[nodiscard]] DataType outputType() const override { return TYPE_FRAME; }
   std::shared_ptr<scv::DataPacket> process(
       std::shared_ptr<scv::DataPacket> input) override;
 };
@@ -25,16 +25,27 @@ REGISTER_MODULE(FrameExtractorPoints2D);
  * a scv::Points3D.
  *
  */
-class FrameExtractorPoints3D : public scv::Module {
+class FrameExtractorPoints3D final : public scv::Module {
  public:
- FrameExtractorPoints3D(const std::string& json_config = "") {};
+ explicit FrameExtractorPoints3D(const std::string& json_config = "") {};
 
-  DataType inputType() const override { return TYPE_POINTS_2D; }
-  DataType outputType() const override { return TYPE_FRAME; }
+  [[nodiscard]] DataType inputType() const override { return TYPE_POINTS_2D; }
+  [[nodiscard]] DataType outputType() const override { return TYPE_FRAME; }
   std::shared_ptr<scv::DataPacket> process(
       std::shared_ptr<scv::DataPacket> input) override;
 };
 REGISTER_MODULE(FrameExtractorPoints3D);
 
-}  // namespace video
-}  // namespace scv
+
+class FrameExtractorPoses3D final : public scv::Module {
+    public:
+    explicit FrameExtractorPoses3D(const std::string& json_config = "") {};
+
+    [[nodiscard]] DataType inputType() const override { return TYPE_POSES_3D; }
+    [[nodiscard]] DataType outputType() const override { return TYPE_FRAME; }
+
+    std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input) override;
+};
+    REGISTER_MODULE(FrameExtractorPoses3D);
+
+} // namespace scv::video
