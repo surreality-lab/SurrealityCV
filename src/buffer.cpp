@@ -89,6 +89,28 @@ scv::Buffer::Buffer(std::shared_ptr<scv::Points3D> points3d) {
     streams_.push_back(scv::BufferStream(mats_[1], scv::BufferStreamDataType::BYTE));
 }
 
+scv::Buffer::Buffer(std::shared_ptr<scv::Poses3D> poses3d) {
+    if (poses3d->labels.size() != poses3d->rotations.size() || poses3d->labels.size() != poses3d->translations.size()) {
+        throw std::runtime_error("Labels and poses were not the same size.");
+    }
+    mats_ = std::vector<cv::Mat>();
+    mats_.push_back(cv::Mat(static_cast<int>(poses3d->labels.size()), 7, CV_32F));
+    for (int i = 0; i < poses3d->labels.size(); i++) {
+        mats_[0].at<float>(i, 0) = static_cast<float>(poses3d->labels[i]);
+        mats_[0].at<float>(i, 1) = poses3d->rotations[i].x;
+        mats_[0].at<float>(i, 2) = poses3d->rotations[i].y;
+        mats_[0].at<float>(i, 3) = poses3d->rotations[i].z;
+        mats_[0].at<float>(i, 4) = poses3d->translations[i].x;
+        mats_[0].at<float>(i, 5) = poses3d->translations[i].y;
+        mats_[0].at<float>(i, 6) = poses3d->translations[i].z;
+    }
+    mats_.push_back(poses3d->source_frame->image);
+
+    streams_ = std::vector<scv::BufferStream>();
+    streams_.push_back(scv::BufferStream(mats_[0], scv::BufferStreamDataType::FLOAT));
+    streams_.push_back(scv::BufferStream(mats_[1], scv::BufferStreamDataType::BYTE));
+}
+
 const std::vector<scv::BufferStream>& scv::Buffer::getStreams() {
     return streams_;
 }

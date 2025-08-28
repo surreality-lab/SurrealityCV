@@ -137,6 +137,12 @@ namespace scv {
         Buffer(std::shared_ptr<scv::Points3D> points3d);
 
         /**
+         * @brief Construct a new Buffer object from a Poses3D `DataPacket`.
+         * @param poses3d The poses3d from which to create the buffer.
+         */
+        Buffer(std::shared_ptr<scv::Poses3D> poses3d);
+
+        /**
          * @brief Get the streams for this buffer.
          * 
          * @return const std::vector<BufferStream>& A vector of the streams in this buffer.
