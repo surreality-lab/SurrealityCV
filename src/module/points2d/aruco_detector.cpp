@@ -1,5 +1,6 @@
 #include <nlohmann/json.hpp>
 #include <SurrealityCV/module/points2d/aruco_detector.hpp>
+#include <utility>
 
 scv::points2d::ArucoDetector::ArucoDetector(const std::string& json_config) {
   // Parse the config
@@ -15,7 +16,7 @@ scv::points2d::ArucoDetector::ArucoDetector(const std::string& json_config) {
 }
 
 scv::points2d::ArucoDetector::ArucoDetector(cv::aruco::ArucoDetector detector)
-    : detector_(detector) {
+    : detector_(std::move(detector)) {
   dictionary_ = detector_.getDictionary();
   detector_params_ = detector_.getDetectorParameters();
 }
@@ -23,7 +24,7 @@ scv::points2d::ArucoDetector::ArucoDetector(cv::aruco::ArucoDetector detector)
 scv::points2d::ArucoDetector::ArucoDetector(
     cv::aruco::DetectorParameters detector_params,
     cv::aruco::Dictionary dictionary)
-    : detector_params_(detector_params), dictionary_(dictionary) {
+    : detector_params_(detector_params), dictionary_(std::move(dictionary)) {
   detector_ = cv::aruco::ArucoDetector(dictionary_, detector_params_);
 }
 
@@ -44,7 +45,7 @@ std::shared_ptr<scv::DataPacket> scv::points2d::ArucoDetector::process(
   std::vector<std::vector<cv::Point2f>> markerCorners;
   detector_.detectMarkers(frame->image, markerCorners, markerIds);
   // Allocate the Points2D
-  std::shared_ptr<scv::Points2D> p2d = std::make_shared<scv::Points2D>();
+  auto p2d = std::make_shared<scv::Points2D>();
   // Flatten the corners
   p2d->points = std::vector<cv::Point2f>();
   p2d->points.reserve(markerIds.size() * 4);
@@ -57,11 +58,11 @@ std::shared_ptr<scv::DataPacket> scv::points2d::ArucoDetector::process(
   // Multiply each marker id by 4
   p2d->labels = std::vector<int>();
   p2d->labels.reserve(markerIds.size() * 4);
-  for (int i = 0; i < markerIds.size(); i++) {
-    p2d->labels.push_back(markerIds[i] * 4);
-    p2d->labels.push_back(markerIds[i] * 4 + 1);
-    p2d->labels.push_back(markerIds[i] * 4 + 2);
-    p2d->labels.push_back(markerIds[i] * 4 + 3);
+  for (const int markerId : markerIds) {
+    p2d->labels.push_back(markerId * 4);
+    p2d->labels.push_back(markerId * 4 + 1);
+    p2d->labels.push_back(markerId * 4 + 2);
+    p2d->labels.push_back(markerId * 4 + 3);
   }
   p2d->source_frame = std::move(frame);
   // Call the next round of process
