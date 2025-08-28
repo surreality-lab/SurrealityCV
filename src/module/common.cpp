@@ -1,4 +1,5 @@
 #include <map>
+#include <ranges>
 #include <SurrealityCV/module/common.hpp>
 
 std::shared_ptr<scv::Module> scv::Module::create(const std::string& type, const std::string& json_config) {
@@ -14,12 +15,11 @@ std::map<std::string, std::shared_ptr<scv::Module>(*)(const std::string&)>& scv:
 }
 
 std::vector<std::string> scv::Module::getAvailableModules() {
-    static std::vector<std::string> modules;
-    if (modules.size() == 0) {
-        auto fm = getFactoryMap();
-        for (auto const& entry : fm) {
-            modules.push_back(entry.first);
-        }
+    const auto& fm = getFactoryMap();
+    std::vector<std::string> result;
+    result.reserve(fm.size());
+    for (const auto &key: fm | std::views::keys) {
+        result.push_back(key);
     }
-    return modules;
+    return result;
 }

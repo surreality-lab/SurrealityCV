@@ -5,22 +5,22 @@
 #include <opencv2/objdetect/aruco_detector.hpp>
 #include <opencv2/objdetect/aruco_dictionary.hpp>
 
-namespace scv {
-namespace points2d {
+
+namespace scv::points2d {
 
 /**
  * @brief A basic ArUco marker detector module that finds 2D positions of ArUco
  * marker corners from a predefined dictionary.
  *
  */
-class ArucoDetector : public scv::Module {
+class ArucoDetector final : public scv::Module {
  public:
  /**
   * @brief Construct a new Aruco Detector module from JSON configuration (CAPI functionality).
   * 
   * @param json_config JSON with key "dictionary_type" set to an int representing a dictionary type in OpenCV.
   */
-  ArucoDetector(const std::string& json_config);
+  explicit ArucoDetector(const std::string& json_config);
 
   /**
    * @brief Construct a new Aruco Detector module.
@@ -28,7 +28,7 @@ class ArucoDetector : public scv::Module {
    * @param detector A pre-allocated ArUco marker detector
    * (cv::aruco::ArucoDetector).
    */
-  ArucoDetector(cv::aruco::ArucoDetector detector);
+  explicit ArucoDetector(cv::aruco::ArucoDetector detector);
   /**
    * @brief Construct a new Aruco Detector module.
    *
@@ -40,13 +40,13 @@ class ArucoDetector : public scv::Module {
   /**
    * @brief Construct a new Aruco Detector module.
    *
-   * @param dictionary_id The id of the dictionary to use, like
+   * @param dictionary_type The id of the dictionary to use, like
    * cv::aruco::DICT_ARUCO_ORIGINAL.
    */
-  ArucoDetector(cv::aruco::PredefinedDictionaryType dictionary_type);
+  explicit ArucoDetector(cv::aruco::PredefinedDictionaryType dictionary_type);
 
-  DataType inputType() const override { return TYPE_FRAME; }
-  DataType outputType() const override { return TYPE_POINTS_2D; }
+  [[nodiscard]] DataType inputType() const override { return TYPE_FRAME; }
+  [[nodiscard]] DataType outputType() const override { return TYPE_POINTS_2D; }
 
   std::shared_ptr<scv::DataPacket> process(std::shared_ptr<scv::DataPacket> input) override;
 
@@ -56,5 +56,4 @@ class ArucoDetector : public scv::Module {
   cv::aruco::Dictionary dictionary_;
 };
 REGISTER_MODULE(ArucoDetector);
-}  // namespace points2d
-}  // namespace scv
+} // namespace scv::points2d

@@ -35,13 +35,13 @@ std::shared_ptr<scv::DataPacket> scv::pose3d::DrawPoses::process(std::shared_ptr
     if (!poses3d) return nullptr;
 
     // Create the new frame
-    std::shared_ptr<scv::Poses3D> new_frame = std::make_shared<scv::Poses3D>();
+    auto new_frame = std::make_shared<scv::Poses3D>();
     new_frame->source_frame = std::move(poses3d->source_frame);
     
     // For each object with a pose
     // Assuming empty distortion
-    cv::Mat distCoef;
     for (int i = 0; i < poses3d->labels.size(); i++) {
+        cv::Mat distCoef;
         cv::Vec3d rvec(poses3d->rotations[i].x, poses3d->rotations[i].y, poses3d->rotations[i].z);
         cv::Vec3d tvec(poses3d->translations[i].x, poses3d->translations[i].y, poses3d->translations[i].z);
         cv::drawFrameAxes(new_frame->source_frame->image, new_frame->source_frame->intrinsics, distCoef, rvec, tvec, length_, thickness_);

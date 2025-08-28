@@ -40,14 +40,14 @@ class Module {
    *
    * @return DataType The input type of the module.
    */
-  virtual DataType inputType() const = 0;
+  [[nodiscard]] virtual DataType inputType() const = 0;
 
   /**
    * @brief The output type of the module.
    *
    * @return DataType The output type of the module.
    */
-  virtual DataType outputType() const = 0;
+  [[nodiscard]] virtual DataType outputType() const = 0;
 
   /**
    * @brief Registrar struct for each of the modules that extend this class.
@@ -57,7 +57,7 @@ class Module {
   template <typename T>
   struct Registrar {
     explicit Registrar(const std::string& type_name) {
-      getFactoryMap()[type_name] = []() { return std::make_shared<T>(); };
+      getFactoryMap()[type_name] = [](const std::string& json) { return std::make_shared<T>(json); };
     }
   };
 
@@ -82,15 +82,14 @@ class Module {
  * map.
  *
  */
-#define REGISTER_MODULE(T)                                              \
-  namespace {                                                           \
-  struct T##Registrar {                                                 \
-    T##Registrar() {                                                    \
-      scv::Module::getFactoryMap()[#T] =                                \
-          [](const std::string& json) -> std::shared_ptr<scv::Module> { \
-        return std::make_shared<T>(json);                               \
-      };                                                                \
-    }                                                                   \
-  };                                                                    \
-  T##Registrar global_##T##Registrar;                                   \
+#define REGISTER_MODULE(T)                                                     \
+  namespace {                                                                  \
+  struct T##RegistrarShim {                                                    \
+    T##RegistrarShim() {                                                       \
+      scv::Module::getFactoryMap()[#T] =                                       \
+          [](const std::string& json) -> std::shared_ptr<scv::Module> {        \
+            return std::make_shared<T>(json);                                  \
+          };                                                                   \
+    }                                                                          \
+  } global_##T##RegistrarShim;                                                 \
   }
