@@ -1,42 +1,24 @@
 #include <SurrealityCV/module/common.hpp>
 #include <SurrealityCV/pipeline.hpp>
 #include <SurrealityCV/capi_singleton.hpp>
-#include <cstring>
 #include <memory>
-#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-// Static member initialization
-scv::capi::CAPISingleton* scv::capi::CAPISingleton::instancePtr_ = nullptr; 
-std::mutex scv::capi::CAPISingleton::mutex_;
-
 template <typename T>
-unsigned int scv::capi::CAPISingleton::freeIndex(std::vector<T> vec) {
+unsigned int scv::capi::CAPISingleton::freeIndex(const std::vector<T>& vec) {
     auto it = std::find_if(vec.begin(), vec.end(), [](const T& ptr) {
         return ptr == nullptr;
     });
-    if (it != vec.end()) {
-        unsigned int idx = static_cast<unsigned int>(std::distance(vec.begin(), it));
-        if (idx >= HANDLE_MAX) {
-            return HANDLE_MAX;
-        }
-        return idx;
-    } else {
-        return HANDLE_MAX;
-    }
+    if (it == vec.end()) return HANDLE_MAX;
+    const unsigned int idx = static_cast<unsigned int>(std::distance(vec.begin(), it));
+    return (idx >= HANDLE_MAX) ? HANDLE_MAX : idx;
 }
 
-scv::capi::CAPISingleton* scv::capi::CAPISingleton::getInstance() {
-    if (instancePtr_ == nullptr) {
-        // Not a huge fan of lock_guard because I lose control. I'm a C developer after all... - GH
-        std::lock_guard<std::mutex> lock(mutex_);
-        if (instancePtr_ == nullptr) {
-            instancePtr_ = new scv::capi::CAPISingleton();
-        }
-    }
-    return instancePtr_;
+scv::capi::CAPISingleton& scv::capi::CAPISingleton::getInstance() {
+    static CAPISingleton instance;
+    return instance;
 }
 
 scv::capi::SCVHandle scv::capi::CAPISingleton::createHandle(scv::capi::SCVHandleType type, unsigned int value) {
@@ -66,14 +48,14 @@ scv::capi::SCVHandle scv::capi::CAPISingleton::createPipeline() {
         return static_cast<scv::capi::SCVHandle>(scv::capi::SCVErrorType::VAL_TOO_LARGE);
     }
     // Allocate the pipeline
-    std::shared_ptr<scv::Pipeline> new_pl = std::make_shared<scv::Pipeline>();
+    auto new_pl = std::make_shared<scv::Pipeline>();
     // Check for a free position
-    unsigned int free_pos = freeIndex(pipelines_);
+    const unsigned int free_pos = freeIndex(pipelines_);
     if (free_pos == HANDLE_MAX) {
-        pipelines_.push_back(new_pl);
+        pipelines_.push_back(std::move(new_pl));
         return createHandle(PIPELINE, static_cast<unsigned int>(pipelines_.size() - 1));
     } else {
-        pipelines_[free_pos] = new_pl;
+        pipelines_[free_pos] = std::move(new_pl);
         return createHandle(PIPELINE, free_pos);
     }
 }
@@ -82,8 +64,8 @@ bool scv::capi::CAPISingleton::destroyPipeline(scv::capi::SCVHandle pl_handle) {
     if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
         return false;
     }
-    unsigned int idx = extractHandleValue(pl_handle);
-    if (idx > pipelines_.size()) {
+    const unsigned int idx = extractHandleValue(pl_handle);
+    if (idx >= pipelines_.size()) {
         return false;
     }
     pipelines_[idx] = nullptr;
@@ -94,26 +76,24 @@ int scv::capi::CAPISingleton::getNumAvailableModules() {
     return static_cast<int>(scv::Module::getAvailableModules().size());
 }
 
-bool scv::capi::CAPISingleton::getModuleName(int idx, char* str, int* len) {
+bool scv::capi::CAPISingleton::getModuleName(const int idx, char* str, int* len) {
     // See https://stackoverflow.com/questions/42180736/how-to-marshal-an-out-string-from-native-code
-    std::vector<std::string> availableModules = scv::Module::getAvailableModules();
-    if (idx < 0 || idx >= availableModules.size()) {
-        return false;
-    }
-    std::string name = availableModules[idx];
-    if (len == nullptr) {
-        return false;
-    }
-    if (str == nullptr) {
-        *len = static_cast<int>(name.length());
-        return true;
-    } else {
-        if (*len < name.length()) {
-            return false;
-        }
-        std::strcpy(str, name.c_str());
+    const auto& mods = scv::Module::getAvailableModules();
+    if (!len || idx < 0 || static_cast<size_t>(idx) >= mods.size()) return false;
+
+    const auto& name = mods[static_cast<size_t>(idx)];
+    const int need = static_cast<int>(name.size() + 1);
+
+    if (!str) {
+        *len = need;
         return true;
     }
+    if (*len < need) {
+        return false;
+    }
+
+    std::memcpy(str, name.c_str(), static_cast<size_t>(need));
+    return true;
 }
 
 scv::capi::SCVHandle scv::capi::CAPISingleton::createModule(const std::string& module_name, const std::string& json_config) {
@@ -121,13 +101,12 @@ scv::capi::SCVHandle scv::capi::CAPISingleton::createModule(const std::string& m
         return static_cast<scv::capi::SCVHandle>(scv::capi::SCVErrorType::VAL_TOO_LARGE);
     }
     // Create the module
-    std::shared_ptr<scv::Module> new_module = scv::Module::create(module_name, json_config);
+    const std::shared_ptr<scv::Module> new_module = scv::Module::create(module_name, json_config);
     if (new_module == nullptr) {
         return static_cast<scv::capi::SCVHandle>(scv::capi::SCVErrorType::INVALID_MODULE_NAME);
     }
     // Check for a free position
-    unsigned int free_pos = freeIndex(modules_);
-    if (free_pos == HANDLE_MAX) {
+    if (const unsigned int free_pos = freeIndex(modules_); free_pos == HANDLE_MAX) {
         modules_.push_back(new_module);
         return createHandle(MODULE, static_cast<unsigned int>(modules_.size() - 1));
     } else {
@@ -140,20 +119,20 @@ bool scv::capi::CAPISingleton::destroyModule(scv::capi::SCVHandle mod_handle) {
     if (handleType(mod_handle) != scv::capi::SCVHandleType::MODULE) {
         return false;
     }
-    unsigned int idx = extractHandleValue(mod_handle);
-    if (idx > modules_.size()) {
+    const unsigned int idx = extractHandleValue(mod_handle);
+    if (idx >= modules_.size()) {
         return false;
     }
     modules_[idx] = nullptr;
     return true;
 }
 
-bool scv::capi::CAPISingleton::addModuleToPipeline(scv::capi::SCVHandle mod_handle, scv::capi::SCVHandle pl_handle) {
+bool scv::capi::CAPISingleton::addModuleToPipeline(scv::capi::SCVHandle mod_handle, scv::capi::SCVHandle pl_handle) const {
     if (handleType(mod_handle) != scv::capi::SCVHandleType::MODULE || handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
         return false;
     }
-    unsigned int mod_index = extractHandleValue(mod_handle);
-    unsigned int pl_index = extractHandleValue(pl_handle);
+    const unsigned int mod_index = extractHandleValue(mod_handle);
+    const unsigned int pl_index = extractHandleValue(pl_handle);
     // Bounds check
     if (mod_index >= modules_.size() || pl_index >= pipelines_.size() || modules_[mod_index] == nullptr || pipelines_[pl_index] == nullptr) {
         return false;
@@ -161,34 +140,32 @@ bool scv::capi::CAPISingleton::addModuleToPipeline(scv::capi::SCVHandle mod_hand
     try {
         pipelines_[pl_index]->add_module(modules_[mod_index]);
         return true;
-    } catch (const std::runtime_error& error) {
+    } catch ([[maybe_unused]] const std::runtime_error& error) {
         return false;
     }
-    return false;
 }
 
-bool scv::capi::CAPISingleton::pipelineRunSync(SCVHandle pl_handle) {
+bool scv::capi::CAPISingleton::pipelineRunSync(const SCVHandle pl_handle) const {
     if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
         return false;
     }
-    int pl_index = extractHandleValue(pl_handle);
+    const int pl_index = extractHandleValue(pl_handle);
     if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
         return false;
     }
     try {
         pipelines_[pl_index]->run_sync();
         return true;
-    } catch (const std::runtime_error& error) {
+    } catch ([[maybe_unused]] const std::runtime_error& error) {
         return false;
     }
-    return false;
 }
 
-bool scv::capi::CAPISingleton::pipelineAsyncStart(scv::capi::SCVHandle pl_handle) {
+bool scv::capi::CAPISingleton::pipelineAsyncStart(const scv::capi::SCVHandle pl_handle) const {
     if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
         return false;
     }
-    int pl_index = extractHandleValue(pl_handle);
+    const int pl_index = extractHandleValue(pl_handle);
     if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
         return false;
     }
@@ -196,22 +173,22 @@ bool scv::capi::CAPISingleton::pipelineAsyncStart(scv::capi::SCVHandle pl_handle
     return true;
 }
 
-bool scv::capi::CAPISingleton::pipelineAsyncIsRunning(scv::capi::SCVHandle pl_handle) {
+bool scv::capi::CAPISingleton::pipelineAsyncIsRunning(const scv::capi::SCVHandle pl_handle) const {
     if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
         return false;
     }
-    int pl_index = extractHandleValue(pl_handle);
+    const int pl_index = extractHandleValue(pl_handle);
     if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
         return false;
     }
     return pipelines_[pl_index]->async_is_running();
 }
 
-bool scv::capi::CAPISingleton::pipelineAsyncStop(scv::capi::SCVHandle pl_handle) {
+bool scv::capi::CAPISingleton::pipelineAsyncStop(const scv::capi::SCVHandle pl_handle) const {
     if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
         return false;
     }
-    int pl_index = extractHandleValue(pl_handle);
+    const int pl_index = extractHandleValue(pl_handle);
     if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
         return false;
     }
@@ -219,22 +196,22 @@ bool scv::capi::CAPISingleton::pipelineAsyncStop(scv::capi::SCVHandle pl_handle)
     return true;
 }
 
-int scv::capi::CAPISingleton::pipelineAsyncError(scv::capi::SCVHandle pl_handle) {
+int scv::capi::CAPISingleton::pipelineAsyncError(const scv::capi::SCVHandle pl_handle) const {
     if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
         return -3;
     }
-    int pl_index = extractHandleValue(pl_handle);
+    const int pl_index = extractHandleValue(pl_handle);
     if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
         return -3;
     }
     return pipelines_[pl_index]->async_error();
 }
 
-void scv::capi::CAPISingleton::pipelineAsyncWait(scv::capi::SCVHandle pl_handle) {
+void scv::capi::CAPISingleton::pipelineAsyncWait(const scv::capi::SCVHandle pl_handle) const {
     if (handleType(pl_handle) != scv::capi::SCVHandleType::PIPELINE) {
         return;
     }
-    int pl_index = extractHandleValue(pl_handle);
+    const int pl_index = extractHandleValue(pl_handle);
     if (pl_index >= pipelines_.size() || pipelines_[pl_index] == nullptr) {
         return;
     }

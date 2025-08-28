@@ -56,9 +56,7 @@ namespace capi {
 
     class CAPISingleton {
         private:
-            static CAPISingleton* instancePtr_;
-            static std::mutex mutex_;
-            CAPISingleton() {}
+            CAPISingleton() = default;
 
             std::vector<std::shared_ptr<scv::Pipeline>> pipelines_;
             std::vector<std::shared_ptr<scv::Module>> modules_;
@@ -71,7 +69,7 @@ namespace capi {
              * @return unsigned int The index or `HANDLE_MAX` if none.
              */
             template<typename T>
-            static unsigned int freeIndex(std::vector<T> vec);
+            static unsigned int freeIndex(const std::vector<T>& vec);
 
             /**
              * @brief Helper function to create a handle from a `SCVHandleType` and a value.
@@ -98,14 +96,15 @@ namespace capi {
              */
             static unsigned int extractHandleValue(SCVHandle handle);
         public:
-            CAPISingleton(const CAPISingleton& obj) = delete;
+            CAPISingleton(const CAPISingleton&) = delete;
+            CAPISingleton& operator=(const CAPISingleton&) = delete;
 
             /**
              * @brief Gets the pointer to the CAPI singleton that handles resource management.
              * 
              * @return CAPISingleton* A pointer to the singleton instance.
              */
-            static CAPISingleton* getInstance();
+            static CAPISingleton& getInstance();
 
             /**
              * @brief Create a new, blank Pipeline object.
@@ -166,7 +165,7 @@ namespace capi {
              * @return true The module was added successfully
              * @return false The module could not be added
              */
-            bool addModuleToPipeline(SCVHandle mod_handle, SCVHandle pl_handle);
+            bool addModuleToPipeline(SCVHandle mod_handle, SCVHandle pl_handle) const;
 
             /**
              * @brief Runs a pipeline synchronously (indefinitely). Should only ever be used for testing.
@@ -175,7 +174,7 @@ namespace capi {
              * @return true Successfully ran (will never happen because the function loops forever)
              * @return false Encountered an error
              */
-            bool pipelineRunSync(SCVHandle pl_handle);
+            bool pipelineRunSync(SCVHandle pl_handle) const;
 
             /**
              * @brief Starts a new thread for this pipeline to run.
@@ -184,7 +183,7 @@ namespace capi {
              * @return true Start signal sent to pipeline
              * @return false Invalid handle
              */
-            bool pipelineAsyncStart(SCVHandle pl_handle);
+            bool pipelineAsyncStart(SCVHandle pl_handle) const;
 
             /**
              * @brief Thread-safe check whether the pipeline is running or not.
@@ -193,7 +192,7 @@ namespace capi {
              * @return true The pipeline is running
              * @return false The pipeline is not running or invalid handle
              */
-            bool pipelineAsyncIsRunning(SCVHandle pl_handle);
+            bool pipelineAsyncIsRunning(SCVHandle pl_handle) const;
 
             /**
              * @brief Requests for a pipeline to stop async execution.
@@ -202,7 +201,7 @@ namespace capi {
              * @return true Stop signal successfully sent
              * @return false Invalid handle
              */
-            bool pipelineAsyncStop(SCVHandle pl_handle);
+            bool pipelineAsyncStop(SCVHandle pl_handle) const;
 
             /**
              * @brief Thread-safe check for a pipeline error while running async.
@@ -210,14 +209,14 @@ namespace capi {
              * @param pl_handle A handle to the pipeline
              * @return int -3 for invalid handle, -2 for initialization error, -1 for no error, otherwise the index of the errored module
              */
-            int pipelineAsyncError(SCVHandle pl_handle);
+            int pipelineAsyncError(SCVHandle pl_handle) const;
 
             /**
              * @brief Converts an async pipeline to a sync pipeline (or otherwise waits for pipeline to exit).
              * 
              * @param pl_handle A handle to the pipeline
              */
-            void pipelineAsyncWait(SCVHandle pl_handle);
+            void pipelineAsyncWait(SCVHandle pl_handle) const;
     };
 }
 }
