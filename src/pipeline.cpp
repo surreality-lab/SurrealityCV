@@ -3,64 +3,58 @@
 
 
 scv::Pipeline::Pipeline(std::vector<std::shared_ptr<scv::Module>> modules)
-    : modules_(modules) {}
+    : modules_(std::move(modules)) {}
 
-int scv::Pipeline::size() { return (int)modules_.size(); };
+int scv::Pipeline::size() const noexcept { return static_cast<int>(modules_.size()); }
 
-int scv::Pipeline::run_one() {
-  if (modules_.size() == 0) {
+int scv::Pipeline::run_one() const {
+  if (modules_.empty()) {
     return -1;
   }
   std::shared_ptr<scv::DataPacket> packet = nullptr;
-  for (int i = 0; i < modules_.size(); i++) {
+  const std::size_t n = modules_.size();
+  for (std::size_t i = 0; i < n; i++) {
     packet = modules_[i]->process(packet);
-    if (packet == nullptr && i != modules_.size() - 1) {
-      return i;
+    if (!packet && i + 1 < n) {
+      return static_cast<int>(i);
     }
   }
-  return (int)modules_.size();
+  return static_cast<int>(n);
 }
 
-void scv::Pipeline::run_sync() {
-  if (modules_.size() == 0) {
+void scv::Pipeline::run_sync() const {
+  if (modules_.empty()) {
     throw std::runtime_error("No modules in pipeline.");
   }
-  while (true) {
-    int res = this->run_one();
-    if (res < modules_.size()) {
+  for (;;) {
+    if (const int res = run_one(); res < modules_.size()) {
       throw std::runtime_error("We've hit a snag...");
     }
   }
 }
 
 void scv::Pipeline::run_async() {
-  status_lock_.lock();
   // Module check on the pipeline
-  if (modules_.size() == 0) {
-    thread_error_ = -2;
-    status_lock_.unlock();
+  if (modules_.empty()) {
+    thread_error_.store(-2, std::memory_order_relaxed);
+    thread_running_.store(false, std::memory_order_release);
     return;
   }
+
   // Set to running
-  thread_running_ = true;
-  status_lock_.unlock();
-  while (true) {
-    // Lock the status
-    status_lock_.lock();
-    // Check that the thread is still running
-    if (!thread_running_) {
-      status_lock_.unlock();
-      return;
-    }
-    status_lock_.unlock();
-    int res = this->run_one();
-    if (res < modules_.size()) {
-      status_lock_.lock();
-      thread_error_ = res;
-      status_lock_.unlock();
+  thread_error_.store(-1, std::memory_order_relaxed);
+  thread_running_.store(true, std::memory_order_release);
+
+  // Check that the thread is still running
+  while (thread_running_.load(std::memory_order_acquire)) {
+    // Run this path
+    if (const int res = run_one(); res < modules_.size()) {
+      thread_error_.store(res, std::memory_order_relaxed);
       return;
     }
   }
+
+  thread_running_.store(false, std::memory_order_release);
 }
 
 void scv::Pipeline::async_start() {
@@ -68,29 +62,23 @@ void scv::Pipeline::async_start() {
   if (async_is_running()) {
     return;
   }
+  thread_error_.store(-1, std::memory_order_relaxed);
+  // If we had a thread before, but it's finished, join to wait until it's down
+  if (thread_.joinable()) thread_.join();
   // Start the thread
-  thread_ = std::thread(&scv::Pipeline::run_async, this);
+  thread_ = std::thread(&Pipeline::run_async, this);
 }
 
 bool scv::Pipeline::async_is_running() {
-  status_lock_.lock();
-  bool status = thread_running_;
-  status_lock_.unlock();
-  return status;
+  return thread_running_.load(std::memory_order_acquire);
 }
 
 void scv::Pipeline::async_stop() {
-  status_lock_.lock();
-  thread_running_ = false;
-  status_lock_.unlock();
-  thread_.detach();
+  thread_running_.store(false, std::memory_order_release);
 }
 
 int scv::Pipeline::async_error() {
-  status_lock_.lock();
-  int error = thread_error_;
-  status_lock_.unlock();
-  return error;
+  return thread_error_.load(std::memory_order_relaxed);
 }
 
 void scv::Pipeline::async_wait() {
@@ -99,20 +87,26 @@ void scv::Pipeline::async_wait() {
   }
 }
 
+scv::Pipeline::~Pipeline() {
+  async_stop();
+  async_wait();
+}
+
 void scv::Pipeline::add_module(std::shared_ptr<scv::Module> module) {
-  if (modules_.size() == 0) {
+  if (!module) throw std::invalid_argument("Null module");
+  const bool first = modules_.empty();
+  if (first) {
     if (module->inputType() != TYPE_NONE) {
       throw std::runtime_error("First module has input type other than none.");
     }
-    modules_.push_back(module);
   } else {
-    if (modules_[modules_.size() - 1]->outputType() != module->inputType()) {
+    if (modules_.back()->outputType() != module->inputType()) {
       throw std::runtime_error("Module connection type mismatch");
     }
-    modules_.push_back(module);
   }
+  modules_.push_back(std::move(module));
 }
 
-std::shared_ptr<scv::Module>& scv::Pipeline::operator[](std::size_t idx) {
+std::shared_ptr<scv::Module>& scv::Pipeline::operator[](const std::size_t idx) {
   return modules_[idx];
 }
