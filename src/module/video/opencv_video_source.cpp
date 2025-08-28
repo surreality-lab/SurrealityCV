@@ -2,6 +2,7 @@
 #include <SurrealityCV/module/video/opencv_video_source.hpp>
 #include <chrono>
 #include <nlohmann/json.hpp>
+#include <utility>
 
 std::shared_ptr<scv::DataPacket> scv::video::OpenCVVideoSource::process(
     std::shared_ptr<scv::DataPacket> input) {
@@ -13,13 +14,13 @@ std::shared_ptr<scv::DataPacket> scv::video::OpenCVVideoSource::process(
   // Capture the image from the VideoCapture
   cap_ >> frame->image;
   // If empty, errored at this part in the pipeline
-  if (frame->image.empty()) return 0;
+  if (frame->image.empty()) return nullptr;
 
   frame->intrinsics = intrinsics_;
   frame->extrinsics = extrinsics_;
-  auto now = std::chrono::high_resolution_clock::now();
-  auto duration = now.time_since_epoch();
-  long long ms_ts = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
+  const auto now = std::chrono::high_resolution_clock::now();
+  const auto duration = now.time_since_epoch();
+  const long long ms_ts = std::chrono::duration_cast<std::chrono::milliseconds>(duration).count();
   frame->timestamp = ms_ts;
 
   return frame;
@@ -28,7 +29,7 @@ std::shared_ptr<scv::DataPacket> scv::video::OpenCVVideoSource::process(
 scv::video::OpenCVVideoSource::OpenCVVideoSource(int camera_index,
                                                  cv::Mat intrinsics,
                                                  cv::Mat extrinsics)
-    : intrinsics_(intrinsics), extrinsics_(extrinsics) {
+    : intrinsics_(std::move(intrinsics)), extrinsics_(std::move(extrinsics)) {
   cap_.open(camera_index);
 }
 
