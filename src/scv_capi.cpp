@@ -63,7 +63,7 @@ SCVBufferType scv_buffer_get_stream_type(SCVBuffer buf, int idx) {
     scv::Buffer* buffer = static_cast<scv::Buffer*>(buf);
     auto streams = buffer->getStreams();
     if (idx < 0 || streams.size() <= idx) {
-        return ERROR;
+        return SCV_BUFFER_ERROR;
     }
     return static_cast<SCVBufferType>(streams[idx].getType());
 }
