@@ -4,21 +4,21 @@
 #include <memory>
 #include <string>
 
-namespace scv {
-namespace pose3d {
+
+namespace scv::pose3d {
 /**
  * @brief A module that draws poses from a previous module on the source_frame.
  *
  */
-class DrawPoses : public scv::Module {
+class DrawPoses final : public scv::Module {
 public:
-  DrawPoses(const std::string &json_config);
+  explicit DrawPoses(const std::string &json_config);
   DrawPoses(float length, int thickness);
-  DrawPoses(float length);
+  explicit DrawPoses(float length);
   DrawPoses();
 
-  scv::DataType inputType() const override { return TYPE_POSES_3D; }
-  scv::DataType outputType() const override { return TYPE_POSES_3D; }
+  [[nodiscard]] scv::DataType inputType() const override { return TYPE_POSES_3D; }
+  [[nodiscard]] scv::DataType outputType() const override { return TYPE_POSES_3D; }
 
   std::shared_ptr<scv::DataPacket>
   process(std::shared_ptr<scv::DataPacket> input) override;
@@ -28,5 +28,4 @@ private:
     int thickness_;
 };
 REGISTER_MODULE(DrawPoses);
-} // namespace pose3d
-} // namespace scv
+} // namespace scv::pose3d
