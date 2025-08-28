@@ -49,7 +49,7 @@ namespace scv {
      * @brief The datatype stored within a `BufferStream`.
      * 
      */
-    enum BufferStreamDataType {
+    enum BufferStreamDataType : int {
         BYTE,
         FLOAT,
         INT
@@ -67,32 +67,32 @@ namespace scv {
          * @param mat The Mat to construct the BufferStream from.
          * @param dtype The datatype of the stream.
          */
-        BufferStream(cv::Mat mat, scv::BufferStreamDataType dtype);
+        BufferStream(const cv::Mat& mat, scv::BufferStreamDataType dtype);
 
         /**
          * @brief Gets the type of a buffer stream.
          * 
          * @return BufferStreamDataType The type of the buffer stream.
          */
-        BufferStreamDataType getType();
+        BufferStreamDataType getType() const;
         /**
          * @brief Gets the width of the buffer stream.
          * 
          * @return int The width of the buffer stream.
          */
-        int getWidth();
+        int getWidth() const;
         /**
          * @brief Gets the height of the buffer stream.
          * 
          * @return int The height of the buffer stream.
          */
-        int getHeight();
+        int getHeight() const;
         /**
          * @brief Gets the depth/number of channels in the buffer stream (only really applies to frame streams).
          * 
          * @return int The depth/number of channels in the buffer stream.
          */
-        int getDepth();
+        int getDepth() const;
         /**
          * @brief Gets the data pointer of the buffer stream.
          * 
@@ -101,14 +101,14 @@ namespace scv {
          * 
          * @return void* A pointer to the beginning of the data.
          */
-        void* getDataPtr();
+        const void *getDataPtr() const;
 
         private:
         BufferStreamDataType type_;
         int width_;
         int height_;
         int depth_;
-        void* data_;
+        const void* data_ = nullptr;
     };
 
     /**
@@ -122,32 +122,32 @@ namespace scv {
          * 
          * @param frame The frame from which to create the buffer.
          */
-        Buffer(std::shared_ptr<scv::Frame> frame);
+        Buffer(const std::shared_ptr<scv::Frame>& frame);
         /**
          * @brief Construct a new Buffer object from a Points2D `DataPacket`.
          * 
          * @param points2d The points2d from which to create the buffer.
          */
-        Buffer(std::shared_ptr<scv::Points2D> points2d);
+        Buffer(const std::shared_ptr<scv::Points2D>& points2d);
         /**
          * @brief Construct a new Buffer object from a Points3D `DataPacket`.
          * 
          * @param points3d The points3d from which to create the buffer.
          */
-        Buffer(std::shared_ptr<scv::Points3D> points3d);
+        Buffer(const std::shared_ptr<scv::Points3D>& points3d);
 
         /**
          * @brief Construct a new Buffer object from a Poses3D `DataPacket`.
          * @param poses3d The poses3d from which to create the buffer.
          */
-        Buffer(std::shared_ptr<scv::Poses3D> poses3d);
+        Buffer(const std::shared_ptr<scv::Poses3D>& poses3d);
 
         /**
          * @brief Get the streams for this buffer.
          * 
          * @return const std::vector<BufferStream>& A vector of the streams in this buffer.
          */
-        const std::vector<BufferStream>& getStreams();
+        const std::vector<BufferStream>& getStreams() const;
 
         private:
         std::vector<BufferStream> streams_;

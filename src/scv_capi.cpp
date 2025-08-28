@@ -95,7 +95,7 @@ int scv_buffer_get_stream_depth(SCVBuffer buf, int idx) {
     return streams[idx].getDepth();
 }
 
-void* scv_buffer_get_stream_data_ptr(SCVBuffer buf, int idx) {
+const void* scv_buffer_get_stream_data_ptr(SCVBuffer buf, int idx) {
     scv::Buffer* buffer = static_cast<scv::Buffer*>(buf);
     auto streams = buffer->getStreams();
     if (idx < 0 || streams.size() <= idx) {

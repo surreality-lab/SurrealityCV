@@ -3,114 +3,135 @@
 #include <stdexcept>
 #include <vector>
 
-scv::BufferStream::BufferStream(cv::Mat mat, scv::BufferStreamDataType dtype) {
-    type_ = dtype;
-    width_ = mat.cols;
-    height_ = mat.rows;
-    depth_ = mat.channels();
-    data_ = static_cast<void*>(mat.data);
+scv::BufferStream::BufferStream(const cv::Mat& mat, scv::BufferStreamDataType dtype)
+  : type_(dtype),
+    width_(mat.cols),
+    height_(mat.rows),
+    depth_(mat.channels()),
+    data_(mat.data)  // with CV_Assert(mat.isContinuous())
+{
+    CV_Assert(mat.isContinuous());
 }
 
-scv::BufferStreamDataType scv::BufferStream::getType() {
+scv::BufferStreamDataType scv::BufferStream::getType() const {
     return type_;
 }
 
-int scv::BufferStream::getWidth() {
+int scv::BufferStream::getWidth() const {
     return width_;
 }
 
-int scv::BufferStream::getHeight() {
+int scv::BufferStream::getHeight() const {
     return height_;
 }
 
-int scv::BufferStream::getDepth() {
+int scv::BufferStream::getDepth() const {
     return depth_;
 }
 
-void* scv::BufferStream::getDataPtr() {
+const void *scv::BufferStream::getDataPtr() const {
     return data_;
 }
 
-scv::Buffer::Buffer(std::shared_ptr<scv::Frame> frame) {
+scv::Buffer::Buffer(const std::shared_ptr<scv::Frame>& frame) {
     // So the basic idea here is that we maintain a vector of mats to keep their reference count >0. That way,
     // if the actual DataPacket is deallocated, the data pointer is still valid. However, this approach should
     // not incur any copies. Data copies are the bane of my existence, especially with frames. -G
     mats_ = std::vector<cv::Mat>();
+    mats_.reserve(3);
     mats_.push_back(frame->image);
     mats_.push_back(frame->intrinsics);
     mats_.push_back(frame->extrinsics);
 
     streams_ = std::vector<scv::BufferStream>();
-    streams_.push_back(scv::BufferStream(mats_[0], scv::BufferStreamDataType::BYTE));
-    streams_.push_back(scv::BufferStream(mats_[1], scv::BufferStreamDataType::FLOAT));
-    streams_.push_back(scv::BufferStream(mats_[2], scv::BufferStreamDataType::FLOAT));
+    streams_.reserve(3);
+    streams_.emplace_back(mats_[0], scv::BufferStreamDataType::BYTE);
+    streams_.emplace_back(mats_[1], scv::BufferStreamDataType::FLOAT);
+    streams_.emplace_back(mats_[2], scv::BufferStreamDataType::FLOAT);
 }
 
-scv::Buffer::Buffer(std::shared_ptr<scv::Points2D> points2d) {
-    if (points2d->labels.size() != points2d->points.size()) {
+scv::Buffer::Buffer(const std::shared_ptr<scv::Points2D>& points2d) {
+    const auto& labels = points2d->labels;
+    const auto& points = points2d->points;
+    if (labels.size() != points.size()) {
         throw std::runtime_error("Labels and points were not the same size.");
     }
     // Another benefit of the mats vector is that we can create new mats to make our data easier to work with! 
     // Of course, this does incur copy overhead, but for points that's probably fine. A 2D points vector would
     // have to have 518,400 entries to match the same size as a 1920x1080 RGB frame. -GH
-    mats_ = std::vector<cv::Mat>();
-    mats_.push_back(cv::Mat(static_cast<int>(points2d->points.size()), 3, CV_32F));
+    mats_.reserve(2);
+    const int rows = static_cast<int>(points.size());
+    mats_.emplace_back(rows, 3, CV_32F);
+    CV_Assert(mats_[0].isContinuous());
+
     // Copy the point data
-    for (int i = 0; i < points2d->points.size(); i++) {
-        mats_[0].at<float>(i, 0) = static_cast<float>(points2d->labels[i]);
-        mats_[0].at<float>(i, 1) = points2d->points[i].x;
-        mats_[0].at<float>(i, 2) = points2d->points[i].y;
+    for (int i = 0; i < rows; i++) {
+        auto* r = mats_[0].ptr<float>(i);
+        r[0] = static_cast<float>(labels[i]);
+        r[1] = points[i].x;
+        r[2] = points[i].y;
     }
     // Also save the frame in case they want it
     mats_.push_back(points2d->source_frame->image);
 
-    streams_ = std::vector<scv::BufferStream>();
-    streams_.push_back(scv::BufferStream(mats_[0], scv::BufferStreamDataType::FLOAT));
-    streams_.push_back(scv::BufferStream(mats_[1], scv::BufferStreamDataType::BYTE));
+    streams_.reserve(2);
+    streams_.emplace_back(mats_[0], scv::BufferStreamDataType::FLOAT);
+    streams_.emplace_back(mats_[1], scv::BufferStreamDataType::BYTE);
 }
 
-scv::Buffer::Buffer(std::shared_ptr<scv::Points3D> points3d) {
-    if (points3d->labels.size() != points3d->points.size()) {
+scv::Buffer::Buffer(const std::shared_ptr<scv::Points3D>& points3d) {
+    const auto& labels = points3d->labels;
+    const auto& points = points3d->points;
+    if (labels.size() != points.size()) {
         throw std::runtime_error("Labels and points were not the same size.");
     }
-    mats_ = std::vector<cv::Mat>();
-    mats_.push_back(cv::Mat(static_cast<int>(points3d->points.size()), 4, CV_32F));
+
+    mats_.reserve(2);
+    const int rows = static_cast<int>(points.size());
+    mats_.emplace_back(rows, 4, CV_32F);
     // Copy the point data
-    for (int i = 0; i < points3d->points.size(); i++) {
-        mats_[0].at<float>(i, 0) = static_cast<float>(points3d->labels[i]);
-        mats_[0].at<float>(i, 1) = points3d->points[i].x;
-        mats_[0].at<float>(i, 2) = points3d->points[i].y;
-        mats_[0].at<float>(i, 3) = points3d->points[i].z;
+    for (int i = 0; i < rows; i++) {
+        auto* r = mats_[0].ptr<float>(i);
+        r[0] = static_cast<float>(labels[i]);
+        r[1] = points[i].x;
+        r[2] = points[i].y;
+        r[3] = points[i].z;
     }
     mats_.push_back(points3d->source_frame->image);
 
-    streams_ = std::vector<scv::BufferStream>();
-    streams_.push_back(scv::BufferStream(mats_[0], scv::BufferStreamDataType::FLOAT));
-    streams_.push_back(scv::BufferStream(mats_[1], scv::BufferStreamDataType::BYTE));
+    streams_.reserve(2);
+    streams_.emplace_back(mats_[0], scv::BufferStreamDataType::FLOAT);
+    streams_.emplace_back(mats_[1], scv::BufferStreamDataType::BYTE);
 }
 
-scv::Buffer::Buffer(std::shared_ptr<scv::Poses3D> poses3d) {
-    if (poses3d->labels.size() != poses3d->rotations.size() || poses3d->labels.size() != poses3d->translations.size()) {
+scv::Buffer::Buffer(const std::shared_ptr<scv::Poses3D>& poses3d) {
+    const auto& labels = poses3d->labels;
+    const auto& translations = poses3d->translations;
+    const auto& rotations = poses3d->rotations;
+    if (labels.size() != translations.size() || labels.size() != rotations.size()) {
         throw std::runtime_error("Labels and poses were not the same size.");
     }
-    mats_ = std::vector<cv::Mat>();
-    mats_.push_back(cv::Mat(static_cast<int>(poses3d->labels.size()), 7, CV_32F));
-    for (int i = 0; i < poses3d->labels.size(); i++) {
-        mats_[0].at<float>(i, 0) = static_cast<float>(poses3d->labels[i]);
-        mats_[0].at<float>(i, 1) = poses3d->rotations[i].x;
-        mats_[0].at<float>(i, 2) = poses3d->rotations[i].y;
-        mats_[0].at<float>(i, 3) = poses3d->rotations[i].z;
-        mats_[0].at<float>(i, 4) = poses3d->translations[i].x;
-        mats_[0].at<float>(i, 5) = poses3d->translations[i].y;
-        mats_[0].at<float>(i, 6) = poses3d->translations[i].z;
+
+    mats_.reserve(2);
+    const int rows = static_cast<int>(labels.size());
+    mats_.emplace_back(rows, 7, CV_32F);
+    for (int i = 0; i < rows; i++) {
+        auto* r = mats_[0].ptr<float>(i);
+        r[0] = static_cast<float>(labels[i]);
+        r[1] = rotations[i].x;
+        r[2] = rotations[i].y;
+        r[3] = rotations[i].z;
+        r[4] = translations[i].x;
+        r[5] = translations[i].y;
+        r[6] = translations[i].z;
     }
     mats_.push_back(poses3d->source_frame->image);
 
-    streams_ = std::vector<scv::BufferStream>();
-    streams_.push_back(scv::BufferStream(mats_[0], scv::BufferStreamDataType::FLOAT));
-    streams_.push_back(scv::BufferStream(mats_[1], scv::BufferStreamDataType::BYTE));
+    streams_.reserve(2);
+    streams_.emplace_back(mats_[0], scv::BufferStreamDataType::FLOAT);
+    streams_.emplace_back(mats_[1], scv::BufferStreamDataType::BYTE);
 }
 
-const std::vector<scv::BufferStream>& scv::Buffer::getStreams() {
+const std::vector<scv::BufferStream>& scv::Buffer::getStreams() const {
     return streams_;
 }

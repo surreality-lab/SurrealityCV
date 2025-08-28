@@ -240,7 +240,7 @@ SURREALITYCV_API int SURREALITYCV_CALL scv_buffer_get_stream_depth(SCVBuffer buf
  * @param idx The index of the stream.
  * @return void* A pointer to the data buffer of the stream.
  */
-SURREALITYCV_API void* SURREALITYCV_CALL scv_buffer_get_stream_data_ptr(SCVBuffer buf, int idx);
+SURREALITYCV_API const void* SURREALITYCV_CALL scv_buffer_get_stream_data_ptr(SCVBuffer buf, int idx);
 
 /**
  * @brief Frees a buffer once access is no longer needed.
