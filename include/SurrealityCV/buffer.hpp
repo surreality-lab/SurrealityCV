@@ -122,25 +122,25 @@ namespace scv {
          * 
          * @param frame The frame from which to create the buffer.
          */
-        Buffer(const std::shared_ptr<scv::Frame>& frame);
+        explicit Buffer(const std::shared_ptr<scv::Frame>& frame);
         /**
          * @brief Construct a new Buffer object from a Points2D `DataPacket`.
          * 
          * @param points2d The points2d from which to create the buffer.
          */
-        Buffer(const std::shared_ptr<scv::Points2D>& points2d);
+        explicit Buffer(const std::shared_ptr<scv::Points2D>& points2d);
         /**
          * @brief Construct a new Buffer object from a Points3D `DataPacket`.
          * 
          * @param points3d The points3d from which to create the buffer.
          */
-        Buffer(const std::shared_ptr<scv::Points3D>& points3d);
+        explicit Buffer(const std::shared_ptr<scv::Points3D>& points3d);
 
         /**
          * @brief Construct a new Buffer object from a Poses3D `DataPacket`.
          * @param poses3d The poses3d from which to create the buffer.
          */
-        Buffer(const std::shared_ptr<scv::Poses3D>& poses3d);
+        explicit Buffer(const std::shared_ptr<scv::Poses3D>& poses3d);
 
         /**
          * @brief Get the streams for this buffer.
