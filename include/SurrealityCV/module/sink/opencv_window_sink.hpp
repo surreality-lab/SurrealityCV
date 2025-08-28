@@ -1,28 +1,28 @@
-#ifdef SUR_PLATFORM_DESKTOP
 #pragma once
+#ifdef SUR_PLATFORM_DESKTOP
 #include <SurrealityCV/module/common.hpp>
 
-namespace scv {
-namespace sink {
+
+namespace scv::sink {
 /**
  * @brief A video sink that opens an OpenCV window and shows each frame.
  *
  */
-class OpenCVWindowSink : public scv::Module {
+class OpenCVWindowSink final : public scv::Module {
  public:
-  OpenCVWindowSink(const std::string& json_config = "") {};
+  explicit OpenCVWindowSink(const std::string& json_config = "") {};
 
-  ~OpenCVWindowSink();
+  ~OpenCVWindowSink() override;
 
-  DataType inputType() const override { return TYPE_FRAME; }
-  DataType outputType() const override { return TYPE_FRAME; }
+  [[nodiscard]] DataType inputType() const override { return TYPE_FRAME; }
+  [[nodiscard]] DataType outputType() const override { return TYPE_FRAME; }
 
   std::shared_ptr<scv::DataPacket> process(
       std::shared_ptr<DataPacket> input) override;
 };
 REGISTER_MODULE(OpenCVWindowSink);
-}  // namespace sink
+} // namespace scv::sink
 
-}  // namespace scv
+
 
 #endif
