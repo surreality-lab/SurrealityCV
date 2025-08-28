@@ -2,15 +2,15 @@
 #include <functional>
 #include <memory>
 #include <nlohmann/json.hpp>
+#include <utility>
 
 scv::sink::BufferCallbackSink::BufferCallbackSink(const std::string& json_config) {
     // Parse the JSON config
-    auto parsed_config = nlohmann::json::parse(json_config);
     // Ensure that the callback pointer is an address 
-    if (parsed_config.contains("cb_ptr") && parsed_config["cb_ptr"].is_number_integer()) {
+    if (auto parsed_config = nlohmann::json::parse(json_config); parsed_config.contains("cb_ptr") && parsed_config["cb_ptr"].is_number_integer()) {
         // Get the address as a long long and reinterpret_cast that thing into a function pointer
-        unsigned long long cb_ptr_address = parsed_config["cb_ptr"].get<unsigned long long>();
-        void (*cb_ptr)(scv::Buffer*) = reinterpret_cast<void (*)(scv::Buffer*)>(cb_ptr_address);
+        const unsigned long long cb_ptr_address = parsed_config["cb_ptr"].get<unsigned long long>();
+        auto *cb_ptr = reinterpret_cast<void (*)(scv::Buffer*)>(cb_ptr_address);
         // Cast it to a nicer std::function
         c_callback_ = cb_ptr;
         cpp_callback_ = nullptr;
@@ -22,12 +22,12 @@ scv::sink::BufferCallbackSink::BufferCallbackSink(const std::string& json_config
 }
 
 scv::sink::BufferCallbackSink::BufferCallbackSink(std::function<void (std::unique_ptr<scv::Buffer>)> cb) {
-    cpp_callback_ = cb;
+    cpp_callback_ = std::move(cb);
     c_callback_ = nullptr;
 }
 
-void scv::sink::BufferCallbackSink::setCallback(std::function<void (std::unique_ptr<scv::Buffer>)> cb) {
-    cpp_callback_ = cb;
+void scv::sink::BufferCallbackSink::setCallback(std::function<void (std::unique_ptr<scv::Buffer>)> callback) {
+    cpp_callback_ = std::move(callback);
     c_callback_ = nullptr;
 }
 
