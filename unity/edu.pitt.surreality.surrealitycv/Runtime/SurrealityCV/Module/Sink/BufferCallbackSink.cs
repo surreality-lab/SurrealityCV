@@ -12,7 +12,7 @@ namespace SurrealityCV.Module.Sink
     public abstract class BufferCallbackSink : Module, IDisposable
     {
         [Serializable]
-        [SuppressMessage("ReSharper", "InconsistentNaming")] 
+        [SuppressMessage("ReSharper", "InconsistentNaming")]
         private struct BufferCallbackSinkConfig
         {
             public ulong cb_ptr;
@@ -29,8 +29,8 @@ namespace SurrealityCV.Module.Sink
         /// </summary>
         /// <param name="buffer">The buffer returned from unmanaged code.</param>
         public delegate void BufferCallback(Buffer buffer);
-        
-        
+
+
         private readonly BufferCallback managedCallback;
 
         /// <summary>
@@ -46,7 +46,7 @@ namespace SurrealityCV.Module.Sink
         /// <exception cref="NotImplementedException">The module is not supported on this platform.</exception>
         protected BufferCallbackSink(string moduleName, BufferCallback callback)
         {
-            if (!Module.IsModuleAvailable(moduleName)) 
+            if (!Module.IsModuleAvailable(moduleName))
                 throw new NotImplementedException("Module unsupported on this platform.");
 
             managedCallback = callback ?? throw new ArgumentNullException(nameof(callback));
@@ -86,14 +86,14 @@ namespace SurrealityCV.Module.Sink
             // Invoke the managed callback
             managedCallback?.Invoke(buffer);
         }
-        
+
         #region IDisposable Support
 
         /// <summary>
         /// Integer for thread-safe dispose. 0 is false, 1 is true
         /// </summary>
         private int disposed;
-        
+
         ~BufferCallbackSink()
         {
             Dispose(false);
@@ -113,11 +113,11 @@ namespace SurrealityCV.Module.Sink
             {
                 base.Dispose();
             }
-            
+
             if (unmanagedCbHandle.IsAllocated)
                 unmanagedCbHandle.Free();
         }
-        
+
         #endregion
     }
 
@@ -127,5 +127,10 @@ namespace SurrealityCV.Module.Sink
     public class FrameBufferCallbackSink : BufferCallbackSink
     {
         public FrameBufferCallbackSink(BufferCallback callback) : base("FrameBufferCallbackSink", callback) { }
+    }
+
+    public class Poses3dCallbackSink : BufferCallbackSink
+    {
+        public Poses3dCallbackSink(BufferCallback callback) : base("Poses3DCallbackSink", callback) { }
     }
 }
