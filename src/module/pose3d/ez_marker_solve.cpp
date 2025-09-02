@@ -43,6 +43,14 @@ std::shared_ptr<scv::DataPacket> scv::pose3d::EZMarkerSolve::process(std::shared
     markerIds.reserve(nMarkers);
     markerCorners.resize(nMarkers);
 
+    for (int i = 0; i < nMarkers; i++) {
+        auto& thisMarkerCorners = markerCorners[i];
+        thisMarkerCorners.push_back(p2d->points[i * 4]);
+        thisMarkerCorners.push_back(p2d->points[i * 4 + 1]);
+        thisMarkerCorners.push_back(p2d->points[i * 4 + 2]);
+        thisMarkerCorners.push_back(p2d->points[i * 4 + 3]);
+    }
+
     // Camera intrinsics (solvePnP works better with doubles)
     cv::Mat Kd, Dd;
     p2d->source_frame->intrinsics.convertTo(Kd, CV_64F);
