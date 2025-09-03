@@ -63,8 +63,6 @@ std::shared_ptr<scv::DataPacket> scv::pose3d::EZMarkerSolve::process(std::shared
     outT.reserve(nMarkers);
     std::vector<cv::Point3f> outR;
     outR.reserve(nMarkers);
-    std::vector<int> outIds;
-    outIds.reserve(nMarkers);
 
     std::vector<cv::Point3d> objPts;
     objPts.reserve(marker_points_.size());
@@ -111,13 +109,13 @@ std::shared_ptr<scv::DataPacket> scv::pose3d::EZMarkerSolve::process(std::shared
         // Store it as a float
         outT.emplace_back(static_cast<float>(tWM[0]), static_cast<float>(tWM[1]), static_cast<float>(tWM[2]));
         outR.emplace_back(static_cast<float>(rWM[0]), static_cast<float>(rWM[1]), static_cast<float>(rWM[2]));
-        outIds.emplace_back(markerIds[i]);
+        markerIds.emplace_back(p2d->labels[i] / 4);
     }
 
     auto result = std::make_shared<Poses3D>();
     result->translations = std::move(outT);
     result->rotations = std::move(outR);
-    result->labels = std::move(outIds);
+    result->labels = std::move(markerIds);
     result->source_frame = std::move(p2d->source_frame);
     return result;
 }
