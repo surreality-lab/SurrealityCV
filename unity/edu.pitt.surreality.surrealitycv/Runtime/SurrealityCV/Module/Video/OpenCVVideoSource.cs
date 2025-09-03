@@ -10,12 +10,13 @@ namespace SurrealityCV.Module.Video
     public class OpenCvVideoSource : Module
     {
         [Serializable]
-        [SuppressMessage("ReSharper", "InconsistentNaming")] 
+        [SuppressMessage("ReSharper", "InconsistentNaming")]
         private struct OpenCvVideoSourceConfig
         {
             public int camera_index;
             public float[] intrinsics;
             public float[] extrinsics;
+            public float[] dist_coeffs;
         }
 
         /// <summary>
@@ -24,9 +25,10 @@ namespace SurrealityCV.Module.Video
         /// <param name="cameraIndex">The index of the VideoSource to open</param>
         /// <param name="instrinsics">The camera intrinsics matrix as a row-order 3x3 float array</param>
         /// <param name="extrinsics">The camera extrinsics matrix as a row-order 4x4 float array</param>
+        /// <param name="dist_coeffs">The distortion coefficients as a row-order float array</param>
         /// <exception cref="NotImplementedException">Module not supported</exception>
         /// <exception cref="ArgumentException">Incorrectly formatted intrinsics or extrinsics</exception>
-        public OpenCvVideoSource(int cameraIndex, float[] instrinsics, float[] extrinsics)
+        public OpenCvVideoSource(int cameraIndex, float[] instrinsics, float[] extrinsics, float[] dist_coeffs)
         {
             if (!Module.IsModuleAvailable("OpenCVVideoSource"))
             {
@@ -42,6 +44,7 @@ namespace SurrealityCV.Module.Video
             cfg.camera_index = cameraIndex;
             cfg.intrinsics = instrinsics;
             cfg.extrinsics = extrinsics;
+            cfg.dist_coeffs = dist_coeffs;
             Create("OpenCVVideoSource", JsonUtility.ToJson(cfg));
         }
     }
