@@ -91,7 +91,7 @@ std::shared_ptr<scv::DataPacket> scv::pose3d::EZMarkerSolve::process(std::shared
 
         // Extract the extrinsics into a Mtx44d
         cv::Matx44d Twc;
-        Extrinsics4x4d.copyTo(cv::Mat(Twc));
+        Extrinsics4x4d.copyTo(Twc);
 
         // Finally we can do the multiplication
         cv::Matx44d Twm = Twc * Tcm;
@@ -109,7 +109,7 @@ std::shared_ptr<scv::DataPacket> scv::pose3d::EZMarkerSolve::process(std::shared
         // Store it as a float
         outT.emplace_back(static_cast<float>(tWM[0]), static_cast<float>(tWM[1]), static_cast<float>(tWM[2]));
         outR.emplace_back(static_cast<float>(rWM[0]), static_cast<float>(rWM[1]), static_cast<float>(rWM[2]));
-        markerIds.emplace_back(p2d->labels[i] / 4);
+        markerIds.emplace_back(p2d->labels[i * 4] / 4);
     }
 
     auto result = std::make_shared<Poses3D>();
