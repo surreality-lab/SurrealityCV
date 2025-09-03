@@ -12,9 +12,19 @@ std::shared_ptr<scv::DataPacket> scv::video::OpenCVVideoSource::process(
   // Create a shared pointer to a frame
   std::shared_ptr<scv::Frame> frame = std::make_shared<scv::Frame>();
   // Capture the image from the VideoCapture
-  cap_ >> frame->image;
+  cv::Mat capture;
+  cap_ >> capture;
   // If empty, errored at this part in the pipeline
-  if (frame->image.empty()) return nullptr;
+  if (capture.empty()) return nullptr;
+
+  // Check if we need to remap
+  if (!rectificationMap1_.empty() || !rectificationMap2_.empty()) {
+    cv::Mat undist;
+    cv::remap(capture, undist, rectificationMap1_, rectificationMap2_, cv::INTER_LINEAR);
+    frame->image = std::move(undist);
+  } else {
+    frame->image = std::move(capture);
+  }
 
   frame->intrinsics = intrinsics_;
   frame->extrinsics = extrinsics_;
@@ -30,6 +40,31 @@ scv::video::OpenCVVideoSource::OpenCVVideoSource(int camera_index,
                                                  cv::Mat intrinsics,
                                                  cv::Mat extrinsics)
     : intrinsics_(std::move(intrinsics)), extrinsics_(std::move(extrinsics)) {
+  cap_.open(camera_index);
+}
+
+scv::video::OpenCVVideoSource::OpenCVVideoSource(int camera_index, cv::Mat intrinsics, cv::Mat extrinsics, cv::Mat distCoefs)
+  : intrinsics_(std::move(intrinsics)), extrinsics_(std::move(extrinsics)), distCoeffs_(std::move(distCoefs)) {
+  cap_.open(camera_index);
+  if (!distCoeffs_.empty()) {
+    // Get the frame size
+    int frWidth = static_cast<int>(cap_.get(cv::CAP_PROP_FRAME_WIDTH));
+    int frHeight = static_cast<int>(cap_.get(cv::CAP_PROP_FRAME_HEIGHT));
+    cv::Size2i frSize(frWidth, frHeight);
+    // Compute the new intrinsics
+    cv::Mat kNew;
+    cv::Rect roi;
+    kNew = cv::getOptimalNewCameraMatrix(intrinsics_, distCoeffs_, frSize, 0.0, frSize, &roi);
+    // Compute the rectification maps
+    cv::Mat R = cv::Mat::eye(3, 3, CV_64F);
+    cv::initUndistortRectifyMap(intrinsics_, distCoeffs_, R, kNew, frSize, CV_16SC2, rectificationMap1_, rectificationMap2_);
+    // Write back the new camera matrix
+    intrinsics_ = std::move(kNew);
+  }
+}
+
+scv::video::OpenCVVideoSource::OpenCVVideoSource(int camera_index, cv::Mat intrinsics) : intrinsics_(std::move(intrinsics)) {
+  extrinsics_ = cv::Mat::eye(4, 4, CV_32F);
   cap_.open(camera_index);
 }
 
@@ -98,6 +133,43 @@ scv::video::OpenCVVideoSource::OpenCVVideoSource(
   }
 
   cap_.open(camera_index);
+
+
+  // Check if we need to parse distortion coefficients
+  if (parsed_config.contains("dist_coeffs") && parsed_config["dist_coeffs"].is_array()) {
+    int nCoefs = static_cast<int>(parsed_config["dist_coeffs"].size());
+    // TODO: Maybe check coef size?
+    cv::Mat distCoeffs(1, nCoefs, CV_32F);
+    bool valid_dist_coefs = true;
+    // Set things up for fast copy
+    auto coefPtr = distCoeffs.ptr<float>(0);
+    // Perform the copy of distortion coefficients
+    for (int i = 0; i < nCoefs; i++) {
+      if (!parsed_config["dist_coeffs"][i].is_number()) {
+        valid_dist_coefs = false;
+        break;
+      }
+      coefPtr[i] = parsed_config["dist_coeffs"][i].get<float>();
+    }
+    if (valid_dist_coefs) {
+      distCoeffs_ = std::move(distCoeffs);
+      if (!distCoeffs_.empty()) {
+        // Get the frame size
+        int frWidth = static_cast<int>(cap_.get(cv::CAP_PROP_FRAME_WIDTH));
+        int frHeight = static_cast<int>(cap_.get(cv::CAP_PROP_FRAME_HEIGHT));
+        cv::Size2i frSize(frWidth, frHeight);
+        // Compute the new intrinsics
+        cv::Mat kNew;
+        cv::Rect roi;
+        kNew = cv::getOptimalNewCameraMatrix(intrinsics_, distCoeffs_, frSize, 0.0, frSize, &roi);
+        // Compute the rectification maps
+        cv::Mat R = cv::Mat::eye(3, 3, CV_64F);
+        cv::initUndistortRectifyMap(intrinsics_, distCoeffs_, R, kNew, frSize, CV_16SC2, rectificationMap1_, rectificationMap2_);
+        // Write back the new camera matrix
+        intrinsics_ = std::move(kNew);
+      }
+    }
+  }
 }
 
 #endif
