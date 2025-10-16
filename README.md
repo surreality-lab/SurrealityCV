@@ -1,7 +1,7 @@
 ![logo.png](etc/logo.png)
 # SurrealityCV
 
-Originally by Griffin Hurt <[griffhurt@pitt.edu](mailto:griffhurt@pitt.edu)> with contributions from the rest of the [Surreality Lab](https://surreality.pitt.edu)
+Originally by Griffin Hurt <[griffhurt@pitt.edu](mailto:griffhurt@pitt.edu)> and Calvin Brinkman with contributions from the rest of the [Surreality Lab](https://surreality.pitt.edu)
 
 ## What is SurrealityCV?
 SurrealityCV is an **extensible, multiplatform** native plugin for Unity that provides computer vision functionality. The primary focus of the plugin is for **fiducial marker tracking**, **registration**, and **low-latency streaming**.
@@ -122,9 +122,10 @@ can be effectively managed)
 - MarkedObjectSolve (type Points3D)
 - DodecaPen (hope you like `eigen` and Levenberg-Marquardt!)
 - Fix my inconsistent typing (sometimes I like CamelCase, sometimes I like snake_case)
-- Don't return instance `std::vector` objects by value, return them as a `const std::vector<T>&` because returning them by value may incur a copy (specifically in get modules functions)
-- Convert sinks to be passthrough
+- ✅ Don't return instance `std::vector` objects by value, return them as a `const std::vector<T>&` because returning them by value may incur a copy (specifically in get modules functions)
+- ✅ Convert sinks to be passthrough
 - ✅ Unity plugin
 - Add the rest of the created modules to the Unity code
-- Determine whether it makes more sense for `BufferCallbackSink` to create a new thread to call the callback. Calling it synchronously might cause the main processing thread to block. 
-- Make C# `SurrealityCV.Buffer` implement [`IDisposable`](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable?view=net-9.0) so we don't end up with a billion buffers in flight.
+- ✅ Determine whether it makes more sense for `BufferCallbackSink` to create a new thread to call the callback. Calling it synchronously might cause the main processing thread to block. 
+- ✅ Make C# `SurrealityCV.Buffer` implement [`IDisposable`](https://learn.microsoft.com/en-us/dotnet/api/system.idisposable?view=net-9.0) so we don't end up with a billion buffers in flight.
+- Make process() const if possible
