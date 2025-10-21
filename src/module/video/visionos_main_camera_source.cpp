@@ -222,6 +222,10 @@ void scv::video::VisionOSMainCameraSource::frame_callback(ar_camera_frame_t fram
                 intrinsics_.at<float>(i, j) = frame_intrinsics[j][i];
             }
         }
+        // There appears to be a bug in ARKit where intrinsics are transposed? I'm accounting for them fixing it in the future -GH
+        if (intrinsics_.at<float>(2, 0) < 1e-6) {
+            intrinsics_ = intrinsics_.t();
+        }
         intrinsics_set_ = true;
     }
 
