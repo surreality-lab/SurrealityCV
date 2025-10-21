@@ -1,6 +1,7 @@
 #ifdef SUR_PLATFORM_VISIONOS
 
 #include <SurrealityCV/module/video/visionos_main_camera_source.hpp>
+#include <iostream>
 
 scv::video::VisionOSMainCameraSource::VisionOSMainCameraSource(const std::string &json_config) : tss_{0, 0} {
     auto parsed_config = nlohmann::json::parse(json_config);
@@ -141,7 +142,7 @@ scv::video::VisionOSMainCameraSource::VisionOSMainCameraSource(const std::string
     }
     uint64_t t = mach_absolute_time();
     double boot_now = static_cast<double>(t) * static_cast<double>(tb.numer) / static_cast<double>(tb.denom) / 1e9;
-    const auto chrono_now = std::chrono::high_resolution_clock::now();
+    const auto chrono_now = std::chrono::system_clock::now();
     const auto chrono_now_duration = chrono_now.time_since_epoch();
     std::chrono::duration<double> chrono_seconds_double = chrono_now_duration;
     const double epoch_now = chrono_seconds_double.count();
