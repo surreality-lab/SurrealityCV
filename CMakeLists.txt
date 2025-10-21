@@ -1,129 +1,104 @@
-cmake_minimum_required(VERSION 3.30)
-project(SurrealityCV VERSION 1.0 LANGUAGES C CXX)
-enable_language(CXX)
-set(CMAKE_CXX_STANDARD 20)
-set(CMAKE_CXX_STANDARD_REQUIRED True)
+cmake_minimum_required(VERSION 3.24)
+project(SurrealityCV LANGUAGES C CXX VERSION 1.0.0)
 
-set(CMAKE_EXPORT_COMPILE_COMMANDS True)
 
-# Basic library configuration
-add_library(${CMAKE_PROJECT_NAME} 
-    ${CMAKE_SOURCE_DIR}/src/pipeline.cpp
-    ${CMAKE_SOURCE_DIR}/src/buffer.cpp
-    ${CMAKE_SOURCE_DIR}/src/module/common.cpp
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-    ${CMAKE_SOURCE_DIR}/src/module/video/opencv_video_source.cpp
-    ${CMAKE_SOURCE_DIR}/src/module/video/visionos_main_camera_source.cpp
-    ${CMAKE_SOURCE_DIR}/src/module/video/frame_extractor.cpp
-    
-    ${CMAKE_SOURCE_DIR}/src/module/points2d/aruco_detector.cpp
-    ${CMAKE_SOURCE_DIR}/src/module/points2d/draw_aruco_markers.cpp
-    
-    ${CMAKE_SOURCE_DIR}/src/module/sink/opencv_window_sink.cpp
-    ${CMAKE_SOURCE_DIR}/src/module/sink/debug_frame_sink.cpp
-    ${CMAKE_SOURCE_DIR}/src/module/sink/buffer_callback_sink.cpp
+set(SUR_PLATFORM "DESKTOP" CACHE STRING "Target platform")
+set_property(CACHE SUR_PLATFORM PROPERTY STRINGS DESKTOP VISIONOS HOLOLENS)
 
-    ${CMAKE_SOURCE_DIR}/src/module/pose3d/ez_marker_solve.cpp
-    ${CMAKE_SOURCE_DIR}/src/module/pose3d/draw_poses.cpp
-    
-    ${CMAKE_SOURCE_DIR}/src/capi_singleton.cpp
-    ${CMAKE_SOURCE_DIR}/src/scv_capi.cpp
-    ${CMAKE_SOURCE_DIR}/include/SurrealityCV/scv_capi.h
+# Set the correct library type
+if (SUR_PLATFORM STREQUAL "VISIONOS")
+  set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+else()
+  set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
+endif()
+
+### DEPENDENCIES ###
+# Figure out which OpenCV components we need
+set(OPENCV_COMPONENTS core imgproc calib3d objdetect)
+if (SUR_PLATFORM STREQUAL "DESKTOP")
+  list(APPEND OPENCV_COMPONENTS highgui videoio)
+endif()
+
+find_package(OpenCV REQUIRED COMPONENTS ${OPENCV_COMPONENTS})
+
+# nlohmann json
+find_package(nlohmann_json 3.11 CONFIG QUIET)
+if (NOT nlohmann_json_FOUND)
+  include(FetchContent)
+  FetchContent_Declare(nlohmann_json
+    GIT_REPOSITORY https://github.com/nlohmann/json.git
+    GIT_TAG v3.11.3)
+  FetchContent_MakeAvailable(nlohmann_json)
+endif()
+
+# Eigen3
+find_package(Eigen3 3.3 CONFIG QUIET)
+if (NOT Eigen3_FOUND)
+  include(FetchContent)
+  FetchContent_Declare(eigen
+    GIT_REPOSITORY https://gitlab.com/libeigen/eigen.git
+    GIT_TAG 3.4.0
+  )
+  FetchContent_MakeAvailable(eigen)  # defines Eigen3::Eigen (header-only)
+endif()
+
+### SOURCES ###
+
+file(GLOB_RECURSE SOURCES "${CMAKE_SOURCE_DIR}/src/*.cpp")
+
+add_library(SurrealityCV ${SOURCES})
+
+target_include_directories(SurrealityCV
+  PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
 )
-target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/include")
 
-# JSON library (non-platform specific)
-target_include_directories(${CMAKE_PROJECT_NAME} PUBLIC "${CMAKE_SOURCE_DIR}/3rdparty/json")
+target_link_libraries(SurrealityCV
+  PUBLIC
+    ${OpenCV_LIBS}
+    Eigen3::Eigen
+    nlohmann_json::nlohmann_json
+)
 
-# macOS build instructions
-if (APPLE AND PLATFORM STREQUAL "DESKTOP")
-    set(CMAKE_SYSTEM_NAME Darwin)
-    # Linking/including OpenCV 
-    find_package( OpenCV REQUIRED )
-    include_directories( ${OpenCV_INCLUDE_DIRS} )
-    target_link_libraries(${CMAKE_PROJECT_NAME} ${OpenCV_LIBS})
-
-    target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC
-        SUR_PLATFORM_DESKTOP
-    )
-endif() 
-
-# Windows build instructions
-if (WIN32)
-    
-    # Linking/including OpenCV 
-    find_package( OpenCV REQUIRED )
-    include_directories( ${OpenCV_INCLUDE_DIRS} )
-    target_link_libraries(${CMAKE_PROJECT_NAME} ${OpenCV_LIBS})
-
-    target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC
-        SUR_PLATFORM_DESKTOP
-    )
+# Windows visibility rules
+if (NOT WIN32)
+  target_compile_options(SurrealityCV PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
 endif()
 
-# visionOS build instructions
-if (APPLE AND PLATFORM STREQUAL "VISIONOS")
-    set(CMAKE_SYSTEM_NAME visionOS)
-    set(CMAKE_OSX_SYSROOT "xros")
-    set(CMAKE_OSX_DEPLOYMENT_TARGET "2.0")
-    set(CMAKE_OSX_ARCHITECTURES "arm64")
+### PER-PLATFORM PROPERTIES ###
 
-    # Add OpenCV
-    add_library(OpenCV STATIC IMPORTED)
-    set_property(TARGET OpenCV PROPERTY IMPORTED_LOCATION "${CMAKE_SOURCE_DIR}/3rdparty/opencv/xros/opencv2")
-    target_include_directories(OpenCV INTERFACE
-        "${CMAKE_SOURCE_DIR}/3rdparty/opencv/xros/headers"
-    )
-    target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE OpenCV)
+if (SUR_PLATFORM STREQUAL "VISIONOS")
+  # Set compile definition
+  target_compile_definitions(SurrealityCV PRIVATE SUR_PLATFORM_VISIONOS)
+  set_target_properties(SurrealityCV PROPERTIES
+    OUTPUT_NAME "SurrealityCV"
+    ARCHIVE_OUTPUT_NAME "SurrealityCV"
+  )
+elseif (SUR_PLATFORM STREQUAL "HOLOLENS")
+  target_compile_definitions(SurrealityCV PRIVATE SUR_PLATFORM_HOLOLENS)
+  target_compile_definitions(SurrealityCV PUBLIC WINAPI_FAMILY=WINAPI_FAMILY_APP)
+  target_link_libraries(SurrealityCV PUBLIC WindowsApp)
+  set_target_properties(SurrealityCV PROPERTIES
+    OUTPUT_NAME "SurrealityCV"
+    VS_WINDOWS_TARGET_PLATFORM_MIN_VERSION "10.0.17763.0"
+  )
+else()
+  target_compile_definitions(SurrealityCV PRIVATE SUR_PLATFORM_DESKTOP)
+  set_target_properties(SurrealityCV PROPERTIES OUTPUT_NAME "SurrealityCV")
 
-    # Add ARKit
-    find_library(ARKit_LIB ARKit)
-    if(ARKit_LIB)
-        target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ${ARKit_LIB})
-    else()
-        message(FATAL_ERROR "ARKit framework not found!")
-    endif()
-
-    # Add Foundation
-    find_library(Foundation_LIB Foundation)
-    if(Foundation_LIB)
-        target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ${Foundation_LIB})
-    else()
-        message(FATAL_ERROR "Foundation framework not found!")
-    endif()
-
-    # Add CoreVideo
-    find_library(CoreVideo_LIB CoreVideo)
-    if(CoreVideo_LIB)
-        target_link_libraries(${CMAKE_PROJECT_NAME} PRIVATE ${CoreVideo_LIB})
-    else()
-        message(FATAL_ERROR "CoreVideo framework not found!")
-    endif()
-
-    # Set compile definitions
-    target_compile_definitions(${CMAKE_PROJECT_NAME} PUBLIC
-        SUR_PLATFORM_VISIONOS
-    )
-
-    set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES
-        FRAMEWORK TRUE
-        FRAMEWORK_VERSION A
-        MACOSX_FRAMEWORK_IDENTIFIER edu.pitt.surreality.${CMAKE_PROJECT_NAME}
-        MACOSX_FRAMEWORK_SHORT_VERSION_STRING ${PROJECT_VERSION}
-        MACOSX_FRAMEWORK_BUNDLE_VERSION ${PROJECT_VERSION}
-        XCODE_ATTRIBUTE_CODE_SIGN_IDENTITY "Apple Development"
-        PUBLIC_HEADER "${CMAKE_SOURCE_DIR}/include/SurrealityCV/scv_capi.h"
-    )
-endif()
-
-if (BUILD_DEMOS)
-    add_executable(SurrealityCVDemos
-        ${CMAKE_SOURCE_DIR}/demos/main.cpp
-    )
-    target_link_libraries(SurrealityCVDemos ${CMAKE_PROJECT_NAME})
-
-    add_executable(SurrealityCVCDemos
-        ${CMAKE_SOURCE_DIR}/demos/main_c.c
-    )
-    target_link_libraries(SurrealityCVCDemos ${CMAKE_PROJECT_NAME})
+  # Add RPATHs for assistance
+  if (APPLE)
+    set_target_properties(SurrealityCV PROPERTIES
+      MACOSX_RPATH ON
+      BUILD_WITH_INSTALL_RPATH ON
+      INSTALL_RPATH "@loader_path;@rpath")
+  elseif (UNIX AND NOT APPLE)
+    set_target_properties(SurrealityCV PROPERTIES
+      BUILD_WITH_INSTALL_RPATH ON
+      INSTALL_RPATH "\$ORIGIN:\$ORIGIN/..")
+  endif()
 endif()

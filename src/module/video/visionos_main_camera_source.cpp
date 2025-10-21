@@ -1,6 +1,4 @@
-//
-// Created by Griffin Hurt on 10/9/25.
-//
+#ifdef SUR_PLATFORM_VISIONOS
 
 #include <SurrealityCV/module/video/visionos_main_camera_source.hpp>
 
@@ -277,3 +275,5 @@ scv::video::VisionOSMainCameraSource::~VisionOSMainCameraSource() {
     dispatch_release(dq_);
     dispatch_release(dq_attr_);
 }
+
+#endif

@@ -18,8 +18,8 @@ std::vector<std::string> scv::Module::getAvailableModules() {
     const auto& fm = getFactoryMap();
     std::vector<std::string> result;
     result.reserve(fm.size());
-    for (const auto &key: fm | std::views::keys) {
-        result.push_back(key);
+    for (const auto& kv : fm) {
+        result.emplace_back(kv.first);
     }
     return result;
 }

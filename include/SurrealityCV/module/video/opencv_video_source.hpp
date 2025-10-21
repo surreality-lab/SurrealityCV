@@ -1,5 +1,5 @@
-#ifdef SUR_PLATFORM_DESKTOP
 #pragma once
+#ifdef SUR_PLATFORM_DESKTOP
 #include <SurrealityCV/datapacket.hpp>
 #include <SurrealityCV/module/common.hpp>
 
