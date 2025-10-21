@@ -186,6 +186,8 @@ def build_project(platform_key: str, debug=False):
         if not libdir.exists():
             libdir = install_lib / "Lib"
         ocv_archives = sorted(libdir.glob("libopencv_*.a"))
+        # We don't want to try to link the combined archive to itself!
+        ocv_archives = [p for p in ocv_archives if p.name != "libopencv_combined.a"]
 
         combined = libdir / "libopencv_combined.a"
         if combined.exists():
