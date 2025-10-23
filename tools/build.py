@@ -123,7 +123,10 @@ def copy_to_unity(platform_key: str, built_paths):
         print(f"[OK] Copied {pathlib.Path(built_paths).name} -> {outdir}")
 
 def build_project(platform_key: str, debug=False):
-    bdir = BUILD / platform_key
+    if debug:
+        bdir = BUILD / (platform_key + "-debug")
+    else:
+        bdir = BUILD / platform_key
     bdir.mkdir(parents=True, exist_ok=True)
 
     base_defs = [

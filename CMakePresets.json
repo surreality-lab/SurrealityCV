@@ -1,0 +1,64 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 24,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "visionos-release",
+      "displayName": "SurrealityCV for visionOS (Release)",
+      "description": "Configure SurrealityCV for visionOS (assuming OpenCV is prebuilt with the build script, builds static library)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/visionos",
+      "cacheVariables": {
+        "SUR_PLATFORM": "VISIONOS",
+        "PLATFORM": "VISIONOS",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/Toolchain-visionOS.cmake",
+        "BUILD_SHARED_LIBS": "OFF",
+        "OpenCV_DIR": "${sourceDir}/_deps/opencv-visionos/install/lib/cmake/opencv4"
+      }
+    },
+    {
+      "name": "visionos-debug",
+      "displayName": "SurrealityCV for visionOS (Debug)",
+      "description": "Configure SurrealityCV for visionOS (assuming OpenCV is prebuilt with the build script, builds static library)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/visionos-debug",
+      "cacheVariables": {
+        "SUR_PLATFORM": "VISIONOS",
+        "PLATFORM": "VISIONOS",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/Toolchain-visionOS.cmake",
+        "BUILD_SHARED_LIBS": "OFF",
+        "OpenCV_DIR": "${sourceDir}/_deps/opencv-visionos/install/lib/cmake/opencv4"
+      }
+    },
+    {
+      "name": "desktop-release",
+      "displayName": "SurrealityCV for Desktop (Release)",
+      "description": "Configure SurrealityCV for Desktop (uses system OpenCV, builds dynamic library)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/desktop",
+      "cacheVariables": {
+        "SUR_PLATFORM": "DESKTOP",
+        "CMAKE_BUILD_TYPE": "Release",
+        "BUILD_SHARED_LIBS": "ON"
+      }
+    },
+    {
+      "name": "desktop-debug",
+      "displayName": "SurrealityCV for Desktop (Debug)",
+      "description": "Configure SurrealityCV for Desktop (uses system OpenCV, builds dynamic library)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/desktop-debug",
+      "cacheVariables": {
+        "SUR_PLATFORM": "DESKTOP",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "BUILD_SHARED_LIBS": "ON"
+      }
+    }
+  ]
+}
