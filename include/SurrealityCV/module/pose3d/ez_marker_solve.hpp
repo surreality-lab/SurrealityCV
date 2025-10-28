@@ -1,6 +1,9 @@
 #pragma once
 #include <SurrealityCV/datapacket.hpp>
 #include <SurrealityCV/module/common.hpp>
+
+#include <nlohmann/json.hpp>
+
 #include <memory>
 #include <string>
 

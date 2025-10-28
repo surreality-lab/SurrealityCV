@@ -1,8 +1,4 @@
-#include "SurrealityCV/datapacket.hpp"
 #include <SurrealityCV/module/pose3d/ez_marker_solve.hpp>
-#include <opencv2/calib3d.hpp>
-#include <nlohmann/json.hpp>
-#include <vector>
 
 scv::pose3d::EZMarkerSolve::EZMarkerSolve(const std::string& json_config)
 : EZMarkerSolve([&]{
@@ -93,8 +89,25 @@ std::shared_ptr<scv::DataPacket> scv::pose3d::EZMarkerSolve::process(std::shared
         cv::Matx44d Twc;
         Extrinsics4x4d.copyTo(Twc);
 
-        // Finally we can do the multiplication
+        // Finally we can do the multiplication to be in camera space
         cv::Matx44d Twm = Twc * Tcm;
+
+        if (p2d->source_frame->coordinate_convention == CoordinateConvention::RIGHT_HANDED) {
+            // Perform a Z flip (pre and post multiply diag(1, 1, -1, 1))
+            Twm(0, 2) *= -1;
+            Twm(1, 2) *= -1;
+            Twm(2, 0) *= -1;
+            Twm(2, 1) *= -1;
+            Twm(2, 3) *= -1;
+        }
+
+        // Perform the Y rotation (aka post multiply diag(-1, 1, -1, 1)
+        Twm(0, 0) *= -1;
+        Twm(1, 0) *= -1;
+        Twm(2, 0) *= -1;
+        Twm(0, 2) *= -1;
+        Twm(1, 2) *= -1;
+        Twm(2, 2) *= -1;
 
         // Extract the rotation and position from the tf
         cv::Matx33d Rwm(Twm(0,0),Twm(0,1),Twm(0,2),

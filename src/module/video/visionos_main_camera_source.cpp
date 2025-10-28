@@ -204,8 +204,12 @@ void scv::video::VisionOSMainCameraSource::frame_callback(ar_camera_frame_t fram
         ar_release(device_anchor);
         return;
     }
-    // Copy the pose
-    auto [computed_pose] = simd_mul(ar_device_anchor_get_origin_from_anchor_transform(device_anchor), ar_camera_frame_parameters_get_extrinsics(parameters));
+    // Compute the pose
+    const auto head_pose = ar_device_anchor_get_origin_from_anchor_transform(device_anchor);
+    const auto extrinsics = simd_inverse(ar_camera_frame_parameters_get_extrinsics(parameters));
+
+    auto [computed_pose] = simd_mul(head_pose, extrinsics);
+
     for (int i = 0; i < 4; i++) {
         for (int j = 0; j < 4; j++) {
             pose.at<float>(i, j) = computed_pose[j][i];
@@ -257,6 +261,8 @@ std::shared_ptr<scv::DataPacket> scv::video::VisionOSMainCameraSource::process(s
     frame->intrinsics = intrinsics_;
     frame->extrinsics = poses_[read_index_].clone();
     frame->timestamp = tss_[read_index_];
+    // visionOS extrinsics are right-handed
+    frame->coordinate_convention = CoordinateConvention::RIGHT_HANDED;
 
     read_index_ ^= 1;
     return frame;
