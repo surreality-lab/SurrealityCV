@@ -18,6 +18,11 @@ enum DataType {
   TYPE_FLOAT
 };
 
+enum class CoordinateConvention : uint8_t {
+  LEFT_HANDED,
+  RIGHT_HANDED
+};
+
 /**
  * @brief An abstract base class for data passed between modules.
  *
@@ -56,13 +61,19 @@ public:
    *
    */
   cv::Mat extrinsics;
+
+  /**
+   * @brief The coordinate convention of the extrinsics. Left-handed is assumed if not otherwise changed.
+   */
+  CoordinateConvention coordinate_convention = CoordinateConvention::LEFT_HANDED;
+
   /**
    * @brief The timestamp of the frame in milliseconds since epoch. May be adjusted by future modules.
    *
    */
   long long timestamp;
 
-  DataType type() const override { return TYPE_FRAME; }
+  [[nodiscard]] DataType type() const override { return TYPE_FRAME; }
 };
 
 /**
