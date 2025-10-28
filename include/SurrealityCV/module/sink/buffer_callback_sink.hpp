@@ -52,7 +52,8 @@ namespace scv::sink {
 
     private:
         std::function<void (std::unique_ptr<scv::Buffer>)> cpp_callback_;
-        std::function<void (scv::Buffer*)> c_callback_;
+        std::function<void (void*, scv::Buffer*)> c_callback_;
+        void* ctx_;
     };
 
     class FrameBufferCallbackSink final : public BufferCallbackSink {

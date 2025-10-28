@@ -6,11 +6,21 @@
 
 scv::sink::BufferCallbackSink::BufferCallbackSink(const std::string& json_config) {
     // Parse the JSON config
+    auto parsed_config = nlohmann::json::parse(json_config);
+    if (parsed_config.contains("ctx") && parsed_config["ctx"].is_number_integer()) {
+        // Get the ctx address as a long long and reinterpret_cast it into a void ptr
+        const unsigned long long ctx_address = parsed_config["ctx"].get<unsigned long long>();
+        // This is like the least type safe code I've ever written, jeez -GH
+        ctx_ = reinterpret_cast<void*>(ctx_address);
+    } else {
+        // No context
+        ctx_ = nullptr;
+    }
     // Ensure that the callback pointer is an address 
-    if (auto parsed_config = nlohmann::json::parse(json_config); parsed_config.contains("cb_ptr") && parsed_config["cb_ptr"].is_number_integer()) {
+    if (parsed_config.contains("cb_ptr") && parsed_config["cb_ptr"].is_number_integer()) {
         // Get the address as a long long and reinterpret_cast that thing into a function pointer
         const unsigned long long cb_ptr_address = parsed_config["cb_ptr"].get<unsigned long long>();
-        auto *cb_ptr = reinterpret_cast<void (*)(scv::Buffer*)>(cb_ptr_address);
+        auto *cb_ptr = reinterpret_cast<void (*)(void*, scv::Buffer*)>(cb_ptr_address);
         // Cast it to a nicer std::function
         c_callback_ = cb_ptr;
         cpp_callback_ = nullptr;
@@ -24,11 +34,13 @@ scv::sink::BufferCallbackSink::BufferCallbackSink(const std::string& json_config
 scv::sink::BufferCallbackSink::BufferCallbackSink(std::function<void (std::unique_ptr<scv::Buffer>)> cb) {
     cpp_callback_ = std::move(cb);
     c_callback_ = nullptr;
+    ctx_ = nullptr;
 }
 
 void scv::sink::BufferCallbackSink::setCallback(std::function<void (std::unique_ptr<scv::Buffer>)> callback) {
     cpp_callback_ = std::move(callback);
     c_callback_ = nullptr;
+    ctx_ = nullptr;
 }
 
 template <typename T>
@@ -39,7 +51,7 @@ std::shared_ptr<scv::DataPacket> scv::sink::BufferCallbackSink::processType(std:
     std::unique_ptr<scv::Buffer> buf = std::make_unique<scv::Buffer>(data);
     // Call the corresponding callback
     if (c_callback_ != nullptr) {
-        c_callback_(buf.release());
+        c_callback_(ctx_, buf.release());
     } else if (cpp_callback_ != nullptr) {
         cpp_callback_(std::move(buf));
     }
