@@ -114,7 +114,7 @@ public:
    * @brief The points represented as cv::Point3f objects.
    *
    */
-  std::vector<cv::Point3f> points;
+  std::vector<std::vector<cv::Point3f>> points;
   /**
    * @brief Labels for the points as integers. May represent marker IDs or some
    * other value.

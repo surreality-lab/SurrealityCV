@@ -87,15 +87,24 @@ scv::Buffer::Buffer(const std::shared_ptr<scv::Points3D>& points3d) {
     }
 
     mats_.reserve(2);
-    const int rows = static_cast<int>(points.size());
-    mats_.emplace_back(rows, 4, CV_32F);
+    // This is inefficient because we iterate twice, but I can't think of a better way
+    size_t num_rows = 0;
+    for (int i = 0; i < points.size(); i++) {
+        num_rows += points[i].size();
+    }
+
+    mats_.emplace_back(num_rows, 4, CV_32F);
     // Copy the point data
-    for (int i = 0; i < rows; i++) {
-        auto* r = mats_[0].ptr<float>(i);
-        r[0] = static_cast<float>(labels[i]);
-        r[1] = points[i].x;
-        r[2] = points[i].y;
-        r[3] = points[i].z;
+    size_t row_accumulator = 0;
+    for (int i = 0; i < labels.size(); i++) {
+        for (int j = 0; j < points[i].size(); j++) {
+            auto* r = mats_[0].ptr<float>(row_accumulator);
+            r[0] = static_cast<float>(labels[i]);
+            r[1] = points[i][j].x;
+            r[2] = points[i][j].y;
+            r[3] = points[i][j].z;
+            row_accumulator++;
+        }
     }
     mats_.push_back(points3d->source_frame->image);
 
