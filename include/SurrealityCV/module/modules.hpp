@@ -22,3 +22,7 @@
 
 #include <SurrealityCV/module/pose3d/ez_marker_solve.hpp>
 #include <SurrealityCV/module/pose3d/draw_poses.hpp>
+
+// Points 3D
+
+#include <SurrealityCV/module/points3d/pose_to_points.hpp>
