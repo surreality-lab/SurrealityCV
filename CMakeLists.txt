@@ -69,6 +69,9 @@ if (NOT WIN32)
   target_compile_options(SurrealityCV PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden)
 endif()
 
+# Set to build
+target_compile_definitions(SurrealityCV PRIVATE SURREALITYCV_BUILD)
+
 ### PER-PLATFORM PROPERTIES ###
 
 if (SUR_PLATFORM STREQUAL "VISIONOS")

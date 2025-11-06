@@ -19,7 +19,9 @@ def ensure_opencv_for_xr(platform_key: str):
     bdir = DEPS / f"opencv-{platform_key}"
     idir = bdir / "install"
     libdir_candidates = [idir / "lib", idir / "Lib"]
-    if any(p.exists() for p in libdir_candidates):
+    bindir_candidates = [idir / "bin", idir / "Bin"]
+
+    if any(p.exists() for p in libdir_candidates + bindir_candidates):
         print(f"[OK] OpenCV already built for {platform_key}")
         return idir
 
@@ -33,7 +35,6 @@ def ensure_opencv_for_xr(platform_key: str):
     common_defs = [
         "-DCMAKE_BUILD_TYPE=Release",
         f"-DCMAKE_INSTALL_PREFIX={idir}",
-        "-DBUILD_SHARED_LIBS=OFF",
         "-DBUILD_opencv_world=OFF",
         f"-DBUILD_LIST={','.join(OPENCV_BASE_LIST)}",
         "-DBUILD_opencv_apps=OFF",
@@ -59,6 +60,8 @@ def ensure_opencv_for_xr(platform_key: str):
             "-DCMAKE_OSX_ARCHITECTURES=arm64",
             "-DIOS=ON",
 
+            "-DBUILD_SHARED_LIBS=OFF",
+
             "-DBUILD_opencv_highgui=OFF",
             "-DBUILD_opencv_videoio=OFF",
             "-DWITH_COCOA=OFF", "-DWITH_QT=OFF", "-DWITH_AVFOUNDATION=OFF",
@@ -78,9 +81,14 @@ def ensure_opencv_for_xr(platform_key: str):
         defs = [
             "-DCMAKE_SYSTEM_NAME=WindowsStore",
             "-DCMAKE_SYSTEM_VERSION=10.0",
+            "-DBUILD_SHARED_LIBS=ON"
             "-DBUILD_opencv_highgui=OFF",
             "-DBUILD_opencv_videoio=OFF",
             "-DWITH_MSMF=OFF", "-DWITH_VFW=OFF", "-DWITH_QT=OFF",
+            "-DWITH_TIFF=OFF", "-DBUILD_TIFF=OFF",
+            "-DWITH_OPENEXR=OFF", "-DBUILD_OPENEXR=OFF",
+            "-DWITH_OPENJPEG=OFF", "-DBUILD_OPENJPEG=OFF",
+            "-DWITH_WEBP=OFF", "-DBUILD_WEBP=OFF",
         ]
     else:
         raise RuntimeError("ensure_opencv_for_xr only supports visionOS and HoloLens.")
@@ -122,6 +130,29 @@ def copy_to_unity(platform_key: str, built_paths):
         shutil.copy2(built_paths, outdir / pathlib.Path(built_paths).name)
         print(f"[OK] Copied {pathlib.Path(built_paths).name} -> {outdir}")
 
+def _gather_opencv_bins(install_root: pathlib.Path):
+    """
+    Returns a list of OpenCV runtime binaries (DLLs and PDBs if present) from an OpenCV install.
+    Works with case variations of 'bin'/'Bin'.
+    """
+    outs = []
+    bin_dir = install_root / "bin"
+    if not bin_dir.exists():
+        bin_dir = install_root / "Bin"
+    if not bin_dir.exists():
+        return outs
+
+    # Typical names like opencv_core412.dll, opencv_imgproc412.dll, etc.
+    for patt in ["opencv_*.dll", "opencv*.dll"]:
+        outs.extend(bin_dir.glob(patt))
+    # Optional PDBs for debugging (ignore if not found)
+    for dll in list(outs):
+        pdb = dll.with_suffix(".pdb")
+        if pdb.exists():
+            outs.append(pdb)
+    # De-dup
+    return sorted(set(outs))
+
 def build_project(platform_key: str, debug=False):
     if debug:
         bdir = BUILD / (platform_key + "-debug")
@@ -138,6 +169,8 @@ def build_project(platform_key: str, debug=False):
         base_defs.append("-DCMAKE_BUILD_TYPE=Release")
 
     opencv_dir_arg = None
+    opencv_install = None
+
     if platform_key == "visionos":
         opencv_install = ensure_opencv_for_xr(platform_key)
         ocv_cmake_dir = opencv_install / "lib" / "cmake" / "opencv4"
@@ -206,7 +239,14 @@ def build_project(platform_key: str, debug=False):
         outs = [target]
         if maybe_pdb.exists():
             outs.append(maybe_pdb)
-        copy_to_unity(platform_key, outs)
+
+        if opencv_install is None:
+            opencv_install = BUILD.parent / "_deps" / f"opencv-{platform_key}" / "install"
+        ocv_bins = _gather_opencv_bins(opencv_install)
+        if not ocv_bins:
+            print("[WARN] No OpenCV DLLs found in install/bin; ensure OpenCV built shared for HoloLens.")
+
+        copy_to_unity(platform_key, outs + ocv_bins)
     else:
         sysname = platform.system()
         if sysname == "Darwin":
