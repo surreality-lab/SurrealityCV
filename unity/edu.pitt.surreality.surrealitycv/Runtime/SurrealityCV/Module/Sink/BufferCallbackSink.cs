@@ -3,6 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 using System.Threading;
 using AOT;
+using SurrealityCV.Util;
 using UnityEngine;
 
 namespace SurrealityCV.Module.Sink
@@ -65,7 +66,12 @@ namespace SurrealityCV.Module.Sink
             if (bPtr == IntPtr.Zero) return;
             // Create the buffer
             var buffer = new Buffer(bPtr);
-            self?._managedCallback?.Invoke(buffer);
+            // Enqueue the managed callback to run on the main thread and dispose after the callback
+            Dispatcher.Enqueue(() =>
+            {
+                self?._managedCallback?.Invoke(buffer);
+                buffer.Dispose();
+            });
         }
         
         /// <summary>
