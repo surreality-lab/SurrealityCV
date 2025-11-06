@@ -136,9 +136,9 @@ def _gather_opencv_bins(install_root: pathlib.Path):
     Works with case variations of 'bin'/'Bin'.
     """
     outs = []
-    bin_dir = install_root / "bin"
+    bin_dir = install_root / "ARM64" / "vc17" / "bin"
     if not bin_dir.exists():
-        bin_dir = install_root / "Bin"
+        bin_dir = install_root / "ARM64" / "vc17" / "Bin"
     if not bin_dir.exists():
         return outs
 
@@ -154,6 +154,11 @@ def _gather_opencv_bins(install_root: pathlib.Path):
     return sorted(set(outs))
 
 def build_project(platform_key: str, debug=False):
+    # Check for HL2 Debug config (seems to break)
+    if platform_key == "hololens" and debug:
+        print("[ERROR] Building in Debug mode is not currently supported on HoloLens 2. Please build in release mode.")
+        return
+
     if debug:
         bdir = BUILD / (platform_key + "-debug")
     else:
@@ -186,9 +191,9 @@ def build_project(platform_key: str, debug=False):
         ]
     elif platform_key == "hololens":
         opencv_install = ensure_opencv_for_xr(platform_key)
-        ocv_cmake_dir = opencv_install / "lib" / "cmake" / "opencv4"
+        ocv_cmake_dir = opencv_install / "ARM64" / "vc17" / "lib"
         if not ocv_cmake_dir.exists():
-            ocv_cmake_dir = opencv_install / "Lib" / "cmake" / "opencv4"
+            ocv_cmake_dir = opencv_install / "ARM64" / "vc17" / "Lib"
         opencv_dir_arg = f"-DOpenCV_DIR={ocv_cmake_dir}"
         # Use VS generator for UWP ARM64
         gen = ["-G", "Visual Studio 17 2022", "-A", "ARM64"]
