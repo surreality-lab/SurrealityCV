@@ -59,6 +59,21 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "BUILD_SHARED_LIBS": "ON"
       }
+    },
+    {
+      "name": "hololens-release",
+      "displayName": "SurrealityCV for HoloLens 2",
+      "description": "Configure SurrealityCV for HoloLens 2 (assuming OpenCV is prebuilt with the build script)",
+      "generator": "Visual Studio 17 2022",
+      "architecture": "ARM64",
+      "binaryDir": "${sourceDir}/build/hololens-release",
+      "cacheVariables": {
+        "SUR_PLATFORM":  "HOLOLENS",
+        "CMAKE_SYSTEM_NAME": "WindowsStore",
+        "CMAKE_SYSTEM_VERSION": "10.0",
+        "BUILD_SHARED_LIBS": "ON",
+        "OpenCV_DIR": "${sourceDir}/_deps/opencv-hololens/install/ARM64/vc17/lib"
+      }
     }
   ]
 }
