@@ -47,5 +47,14 @@ namespace SurrealityCV.Module.Video
             cfg.dist_coeffs = distCoeffs;
             Create("OpenCVVideoSource", JsonUtility.ToJson(cfg));
         }
+
+        public OpenCvVideoSource()
+        {
+            if (!Module.IsModuleAvailable("OpenCVVideoSource"))
+            {
+                throw new NotImplementedException("Module unsupported");
+            }
+            Create("OpenCVVideoSource", "{}");
+        }
     }
 }

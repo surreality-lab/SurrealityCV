@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using UnityEngine;
 
 namespace SurrealityCV.Module.Video
@@ -8,7 +9,13 @@ namespace SurrealityCV.Module.Video
     /// </summary>
     public class VisionOSMainCameraSource : Module
     {
-        //[Serializable]
+        [Serializable]
+        [SuppressMessage("ReSharper", "InconsistentNaming")]
+        private struct VisionOSMainCameraSourceConfig
+        {
+            public int width;
+            public int height;
+        }
 
         /// <summary>
         /// Create an VisionOSMainCameraSource module
@@ -21,7 +28,23 @@ namespace SurrealityCV.Module.Video
                 throw new NotImplementedException("Module unsupported");
             }
 
-            Create("VisionOSMainCameraSource", "");
+            Create("VisionOSMainCameraSource", "{}");
+        }
+
+        public VisionOSMainCameraSource(int idealWidth, int idealHeight)
+        {
+            if (!Module.IsModuleAvailable("VisionOSMainCameraSource"))
+            {
+                throw new NotImplementedException("Module unsupported");
+            }
+            
+            VisionOSMainCameraSourceConfig config = new VisionOSMainCameraSourceConfig
+            {
+                width = idealWidth,
+                height = idealHeight
+            };
+
+            Create("VisionOSMainCameraSource", JsonUtility.ToJson(config));
         }
     }
 }

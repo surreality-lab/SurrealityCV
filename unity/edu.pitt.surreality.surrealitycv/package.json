@@ -10,5 +10,12 @@
     "name": "Surreality Lab",
     "email": "SCI-surreality-dev@pitt.edu",
     "url": "https://surreality.pitt.edu"
-  }
+  },
+  "samples": [
+    {
+      "displayName": "ArUco Marker Tracking on visionOS",
+      "description": "Tracks and displays ArUco markers on visionOS.",
+      "path": "Samples~/ArucoMarkerTrackingVisionPro"
+    }
+  ]
 }
