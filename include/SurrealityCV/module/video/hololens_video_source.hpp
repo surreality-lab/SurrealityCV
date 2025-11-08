@@ -68,6 +68,8 @@ namespace scv::video {
 		std::condition_variable frame_cv_;
 
 	};
+	
+	REGISTER_MODULE(HoloLens2VideoSource);
 }
 
 

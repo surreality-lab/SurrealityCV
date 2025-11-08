@@ -1,4 +1,4 @@
-#if UNITY_EDITOR
+#if UNITY_EDITOR && (UNITY_VISIONOS || UNITY_IOS)
 using System.IO;
 using System.Linq;
 using UnityEditor;
