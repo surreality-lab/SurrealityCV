@@ -6,6 +6,11 @@
 #include <string>
 #include <vector>
 
+#if SUR_PLATFORM_HOLOLENS
+#pragma push_macro("ERROR")
+#undef ERROR
+#endif
+
 template <typename T>
 unsigned int scv::capi::CAPISingleton::freeIndex(const std::vector<T>& vec) {
     auto it = std::find_if(vec.begin(), vec.end(), [](const T& ptr) {
@@ -217,3 +222,7 @@ void scv::capi::CAPISingleton::pipelineAsyncWait(const scv::capi::SCVHandle pl_h
     }
     pipelines_[pl_index]->async_wait();
 }
+
+#if SUR_PLATFORM_HOLOLENS
+#pragma pop_macro("ERROR")
+#endif

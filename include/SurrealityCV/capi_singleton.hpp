@@ -16,6 +16,10 @@
 // wants to implement a different Module::create method that produces a raw pointer (or a unique pointer that we
 // can release, just for that extra C++ pizzazz), please open a PR. - GH
 
+#if SUR_PLATFORM_HOLOLENS
+#pragma push_macro("ERROR")
+#undef ERROR
+#endif
 namespace scv {
 namespace capi {
     /**
@@ -220,3 +224,7 @@ namespace capi {
     };
 }
 }
+
+#if SUR_PLATFORM_HOLOLENS
+#pragma pop_macro("ERROR")
+#endif

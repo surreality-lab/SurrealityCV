@@ -16,7 +16,7 @@
 #include <SurrealityCV/module/video/opencv_video_source.hpp>
 #include <SurrealityCV/module/video/frame_extractor.hpp>
 #include <SurrealityCV/module/video/visionos_main_camera_source.hpp>
-// #include <SurrealityCV/module/video/hololens_video_source.hpp>
+#include <SurrealityCV/module/video/hololens_video_source.hpp>
 
 // Pose 3D
 

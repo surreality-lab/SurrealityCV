@@ -4,6 +4,24 @@
 #ifdef SUR_PLATFORM_HOLOLENS
 #include <SurrealityCV/module/video/hololens_video_source.hpp>
 
+#include <winrt/Windows.Devices.Enumeration.h>
+#include <winrt/Windows.Media.Devices.Core.h>
+#include <winrt/Windows.Foundation.h>
+#include <winrt/Windows.Foundation.Collections.h>
+#include <winrt/Windows.Perception.h>
+#include <winrt/Windows.Perception.Spatial.h>
+#include <winrt/Windows.Graphics.Imaging.h>
+#include <winrt/Windows.Media.Capture.h>
+#include <winrt/Windows.Media.MediaProperties.h>
+
+namespace wfc  = winrt::Windows::Foundation;
+namespace wps  = winrt::Windows::Perception::Spatial;
+namespace wmc  = winrt::Windows::Media::Capture;
+namespace wmcf = winrt::Windows::Media::Capture::Frames;
+namespace wmmp = winrt::Windows::Media::MediaProperties;
+namespace wde  = winrt::Windows::Devices::Enumeration;
+namespace wgi  = winrt::Windows::Graphics::Imaging;
+
 scv::video::HoloLens2VideoSource::HoloLens2VideoSource(const int ideal_width, const int ideal_height)
 {
     try
@@ -45,7 +63,10 @@ scv::video::HoloLens2VideoSource::~HoloLens2VideoSource()
 }
 
 
-
+#pragma push_macro("max")
+#pragma push_macro("min")
+#undef max
+#undef min
 scv::video::HoloLens2VideoSource::HoloLens2VideoSource(const std::string& json_config)
 {
     auto parsed_config = nlohmann::json::parse(json_config);
@@ -73,44 +94,45 @@ scv::video::HoloLens2VideoSource::HoloLens2VideoSource(const std::string& json_c
         {
             winrt::com_ptr<IUnknown> unk = nullptr;
             unk.attach(unk_ptr);
-            unity_cs_ = unk.as<SpatialCoordinateSystem>();
+            unity_cs_ = unk.as<wps::SpatialCoordinateSystem>();
         } else
         {
-            unity_cs_ = SpatialLocator::GetDefault()
+            unity_cs_ = wps::SpatialLocator::GetDefault()
             .CreateStationaryFrameOfReferenceAtCurrentLocation()
             .CoordinateSystem();
         }
     } else
     {
         // Just like initialize it here
-        unity_cs_ = SpatialLocator::GetDefault()
+        unity_cs_ = wps::SpatialLocator::GetDefault()
         .CreateStationaryFrameOfReferenceAtCurrentLocation()
         .CoordinateSystem();
     }
 
     initialize_camera();
 }
-
+#pragma pop_macro("max")
+#pragma pop_macro("min")
 
 winrt::fire_and_forget scv::video::HoloLens2VideoSource::initialize_camera()
 {
     // Enumerate the available media frame source groups
-    const auto groups = co_await MediaFrameSourceGroup::FindAllAsync();
+    const auto groups = co_await wmcf::MediaFrameSourceGroup::FindAllAsync();
 
-    MediaFrameSourceGroup chosen_group { nullptr };
-    for (const MediaFrameSourceGroup& group : groups)
+    wmcf::MediaFrameSourceGroup chosen_group { nullptr };
+    for (const wmcf::MediaFrameSourceGroup& group : groups)
     {
         // Now we look at the available source infos within this group
         for (auto const& source_info : group.SourceInfos())
         {
             // Skip non-preview, non-color devices
-            if (source_info.MediaStreamType() != MediaStreamType::VideoPreview || source_info.SourceKind() != MediaFrameSourceKind::Color)
+            if (source_info.MediaStreamType() != wmc::MediaStreamType::VideoPreview || source_info.SourceKind() != wmcf::MediaFrameSourceKind::Color)
                 continue;
             // Skip devices that are virtual or aren't on the front
             auto deviceInformation = source_info.DeviceInformation();
             if (!deviceInformation || !deviceInformation.EnclosureLocation())
                 continue;
-            if (deviceInformation.EnclosureLocation().Panel() != Panel::Front)
+            if (deviceInformation.EnclosureLocation().Panel() != wde::Panel::Front)
                 continue;
             // Hey, we found the front camera!
             chosen_group = group;
@@ -121,18 +143,18 @@ winrt::fire_and_forget scv::video::HoloLens2VideoSource::initialize_camera()
     }
 
     // Initialize the MediaCapture object settings
-    MediaCaptureInitializationSettings init_settings {};
+    wmc::MediaCaptureInitializationSettings init_settings {};
     init_settings.SourceGroup(chosen_group);
-    init_settings.SharingMode(MediaCaptureSharingMode::SharedReadOnly);
-    init_settings.MemoryPreference(MediaCaptureMemoryPreference::Cpu);
-    init_settings.StreamingCaptureMode(StreamingCaptureMode::Video);
+    init_settings.SharingMode(wmc::MediaCaptureSharingMode::SharedReadOnly);
+    init_settings.MemoryPreference(wmc::MediaCaptureMemoryPreference::Cpu);
+    init_settings.StreamingCaptureMode(wmc::StreamingCaptureMode::Video);
 
-    capture_ = MediaCapture{};
+    capture_ = wmc::MediaCapture{};
     co_await capture_.InitializeAsync(init_settings);
 
     const auto source = capture_.FrameSources().Lookup(source_info_.Id());
 
-    MediaFrameFormat best_format { nullptr };
+    wmcf::MediaFrameFormat best_format { nullptr };
     int best_width = 0;
     int best_height = 0;
     long long best_size_delta = 0;
@@ -142,7 +164,7 @@ winrt::fire_and_forget scv::video::HoloLens2VideoSource::initialize_camera()
     for (const auto available_formats = source.SupportedFormats(); auto const& format : available_formats)
     {
         // We only want YUV (NV12)
-        if (format.Subtype() != MediaEncodingSubtypes::Nv12()) continue;
+        if (format.Subtype() != wmmp::MediaEncodingSubtypes::Nv12()) continue;
 
         // Start querying information relevant to the frame
         auto vfmt = format.VideoFormat();
@@ -213,10 +235,10 @@ winrt::fire_and_forget scv::video::HoloLens2VideoSource::initialize_camera()
     frame_rate_ = best_framerate;
 
     // Create our reader
-    frame_reader_ = co_await capture_.CreateFrameReaderAsync(source, MediaEncodingSubtypes::Nv12());
+    frame_reader_ = co_await capture_.CreateFrameReaderAsync(source, wmmp::MediaEncodingSubtypes::Nv12());
     // Holding a weak reference to this??? I am severely limited by my lack of knowledge in what I am doing - GH
     std::weak_ptr<HoloLens2VideoSource> weak = weak_from_this();
-    frame_arrived_handler_ = frame_reader_.FrameArrived([weak](MediaFrameReader const& sender, MediaFrameArrivedEventArgs const&)
+    frame_arrived_handler_ = frame_reader_.FrameArrived([weak](wmcf::MediaFrameReader const& sender, wmcf::MediaFrameArrivedEventArgs const&)
     {
         // Welcome to C++ hell, population you and me - GH
         static std::once_flag once;
@@ -260,7 +282,7 @@ struct __declspec(uuid("5B0D3235-4DBA-4D44-865E-8F1D0E4FD04D")) IMemoryBufferByt
     virtual ~IMemoryBufferByteAccess() = default;
 };
 
-void scv::video::HoloLens2VideoSource::frame_callback(MediaFrameReference frame)
+void scv::video::HoloLens2VideoSource::frame_callback(wmcf::MediaFrameReference frame)
 {
     // Where am I writing to?
     cv::Mat& frame_buffer = frames_[write_index_];
@@ -272,7 +294,7 @@ void scv::video::HoloLens2VideoSource::frame_callback(MediaFrameReference frame)
     const auto sb = vmf.SoftwareBitmap();
 
     // Lock the bitmap for CPU copying
-    const auto buffer = sb.LockBuffer(BitmapBufferAccessMode::Read);
+    const auto buffer = sb.LockBuffer(wgi::BitmapBufferAccessMode::Read);
     const auto reference = buffer.CreateReference();
     /*
      * Brief explanation of the chicanery we're doing here:
@@ -308,7 +330,7 @@ void scv::video::HoloLens2VideoSource::frame_callback(MediaFrameReference frame)
 
     // Get the device coordinate frame and copy that
     winrt::Windows::Foundation::Numerics::float4x4 camera_to_world {};
-    const SpatialCoordinateSystem frame_cs = frame.CoordinateSystem();
+    const wps::SpatialCoordinateSystem frame_cs = frame.CoordinateSystem();
     if (const auto m = frame_cs.TryGetTransformTo(unity_cs_))
     {
         camera_to_world = m.Value();
@@ -347,7 +369,7 @@ void scv::video::HoloLens2VideoSource::frame_callback(MediaFrameReference frame)
     // Check if I need to write intrinsics
     if (!intrinsics_set_)
     {
-        const CameraIntrinsics intrinsics = vmf.CameraIntrinsics();
+        const winrt::Windows::Media::Devices::Core::CameraIntrinsics intrinsics = vmf.CameraIntrinsics();
         const winrt::Windows::Foundation::Numerics::float2 principal_pt = intrinsics.PrincipalPoint();
         const winrt::Windows::Foundation::Numerics::float2 focal_length = intrinsics.FocalLength();
 
