@@ -17,5 +17,6 @@
       "description": "Tracks and displays ArUco markers on visionOS.",
       "path": "Samples~/ArucoMarkerTrackingVisionPro"
     }
-  ]
+  ],
+  "license": "MIT"
 }
