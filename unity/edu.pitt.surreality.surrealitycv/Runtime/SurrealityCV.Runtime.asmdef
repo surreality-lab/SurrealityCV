@@ -1,3 +1,10 @@
 {
-  "name": "SurrealityCV.Runtime"
+    "name": "SurrealityCV.Runtime",
+    "versionDefines": [
+        {
+            "name": "com.microsoft.mixedreality.openxr",
+            "expression": "",
+            "define": "SCV_HOLOLENS_AVAILABLE"
+        }
+    ]
 }
