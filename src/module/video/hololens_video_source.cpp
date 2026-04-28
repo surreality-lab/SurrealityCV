@@ -84,11 +84,13 @@ scv::video::HoloLens2VideoSource::HoloLens2VideoSource(const std::string& json_c
     }
 
     // Check if we have a spatial coordinate system
-    if (parsed_config.contains(("spatial_coordinate_system")) && parsed_config["spatial_coordinate_system"].is_number_integer())
+    if (parsed_config.contains("spatial_coordinate_system") && parsed_config["spatial_coordinate_system"].is_number_integer())
     {
-        // Convert the pointer to a IUnknown ptr
-        const unsigned long long unk_ptr_num = parsed_config["spatial_coordinate_system"].get<unsigned long long>();
-        auto *unk_ptr = reinterpret_cast<IUnknown*>(unk_ptr_num);
+        // Pointer is shipped as a 64-bit integer (signed on the C# side because
+        // Unity's JsonUtility doesn't reliably round-trip ulong). Reinterpret the
+        // bit pattern as an IUnknown* via uintptr_t.
+        const auto unk_ptr_num = parsed_config["spatial_coordinate_system"].get<int64_t>();
+        auto *unk_ptr = reinterpret_cast<IUnknown*>(static_cast<uintptr_t>(unk_ptr_num));
         // Now we take ownership of the reference
         if (unk_ptr)
         {
