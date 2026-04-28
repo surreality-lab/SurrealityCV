@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Library manifest contributed by SurrealityCV. Unity merges this with the
+     project's main AndroidManifest. The permission below is required for the
+     Meta Passthrough Camera API on Quest 3 / 3S. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="edu.pitt.surreality.surrealitycv">
+    <uses-permission android:name="horizonos.permission.HEADSET_CAMERA" />
+</manifest>

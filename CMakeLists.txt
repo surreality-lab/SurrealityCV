@@ -6,7 +6,7 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 set(SUR_PLATFORM "DESKTOP" CACHE STRING "Target platform")
-set_property(CACHE SUR_PLATFORM PROPERTY STRINGS DESKTOP VISIONOS HOLOLENS)
+set_property(CACHE SUR_PLATFORM PROPERTY STRINGS DESKTOP VISIONOS HOLOLENS QUEST)
 
 # Set the correct library type
 if (SUR_PLATFORM STREQUAL "VISIONOS")
@@ -89,6 +89,36 @@ elseif (SUR_PLATFORM STREQUAL "HOLOLENS")
     OUTPUT_NAME "SurrealityCV"
     VS_WINDOWS_TARGET_PLATFORM_MIN_VERSION "10.0.17763.0"
   )
+elseif (SUR_PLATFORM STREQUAL "QUEST")
+  target_compile_definitions(SurrealityCV PRIVATE SUR_PLATFORM_QUEST)
+  target_compile_definitions(SurrealityCV PRIVATE XR_USE_PLATFORM_ANDROID)
+
+  # OpenXR headers only — the Khronos loader is supplied by Unity at runtime
+  # and we resolve every entry point through xrGetInstanceProcAddr (handed in
+  # from C# via the OpenXRFeature). This avoids fighting Unity's loader.
+  find_package(OpenXR CONFIG QUIET)
+  if (NOT OpenXR_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(openxr_sdk
+      GIT_REPOSITORY https://github.com/KhronosGroup/OpenXR-SDK.git
+      GIT_TAG release-1.0.34
+      GIT_SHALLOW TRUE)
+    set(BUILD_LOADER OFF CACHE BOOL "" FORCE)
+    FetchContent_MakeAvailable(openxr_sdk)
+  endif()
+  target_link_libraries(SurrealityCV PUBLIC OpenXR::headers)
+
+  target_link_libraries(SurrealityCV PUBLIC
+    camera2ndk
+    mediandk
+    android
+    log
+  )
+
+  set_target_properties(SurrealityCV PROPERTIES
+    OUTPUT_NAME "SurrealityCV"
+    BUILD_WITH_INSTALL_RPATH ON
+    INSTALL_RPATH "\$ORIGIN")
 else()
   target_compile_definitions(SurrealityCV PRIVATE SUR_PLATFORM_DESKTOP)
   set_target_properties(SurrealityCV PROPERTIES OUTPUT_NAME "SurrealityCV")
