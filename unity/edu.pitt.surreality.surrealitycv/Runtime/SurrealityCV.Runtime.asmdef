@@ -5,6 +5,16 @@
             "name": "com.microsoft.mixedreality.openxr",
             "expression": "",
             "define": "SCV_HOLOLENS_AVAILABLE"
+        },
+        {
+            "name": "com.unity.xr.openxr",
+            "expression": "",
+            "define": "SCV_OPENXR_AVAILABLE"
+        },
+        {
+            "name": "com.meta.xr.sdk.core",
+            "expression": "",
+            "define": "SCV_QUEST_PASSTHROUGH_AVAILABLE"
         }
     ]
 }

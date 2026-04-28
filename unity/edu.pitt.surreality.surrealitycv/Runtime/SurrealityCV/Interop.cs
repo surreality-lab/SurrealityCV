@@ -14,6 +14,8 @@ namespace SurrealityCV
         private const string LibName = "libSurrealityCV.dylib";
         #elif UNITY_VISIONOS
         private const string LibName = "__Internal";
+        #elif UNITY_ANDROID && !UNITY_EDITOR
+        private const string LibName = "SurrealityCV";
         #else
         private const string LibName = "__Internal";
         #endif

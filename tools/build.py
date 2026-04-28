@@ -90,8 +90,28 @@ def ensure_opencv_for_xr(platform_key: str):
             "-DWITH_OPENJPEG=OFF", "-DBUILD_OPENJPEG=OFF",
             "-DWITH_WEBP=OFF", "-DBUILD_WEBP=OFF",
         ]
+    elif platform_key == "quest":
+        ndk = os.environ.get("ANDROID_NDK_HOME") or os.environ.get("ANDROID_NDK_ROOT")
+        if not ndk:
+            raise RuntimeError("ANDROID_NDK_HOME or ANDROID_NDK_ROOT must be set for Quest builds.")
+        gen = ["-G", "Ninja"]
+        defs = [
+            f"-DCMAKE_TOOLCHAIN_FILE={ndk}/build/cmake/android.toolchain.cmake",
+            "-DANDROID_ABI=arm64-v8a",
+            "-DANDROID_PLATFORM=android-29",
+            "-DANDROID_STL=c++_shared",
+            "-DBUILD_SHARED_LIBS=ON",
+            "-DBUILD_opencv_highgui=OFF",
+            "-DBUILD_opencv_videoio=OFF",
+            "-DWITH_QT=OFF", "-DWITH_GTK=OFF",
+            "-DWITH_TIFF=OFF", "-DBUILD_TIFF=OFF",
+            "-DWITH_OPENEXR=OFF", "-DBUILD_OPENEXR=OFF",
+            "-DWITH_OPENJPEG=OFF", "-DBUILD_OPENJPEG=OFF",
+            "-DWITH_WEBP=OFF", "-DBUILD_WEBP=OFF",
+            "-DWITH_ANDROID_MEDIANDK=OFF",
+        ]
     else:
-        raise RuntimeError("ensure_opencv_for_xr only supports visionOS and HoloLens.")
+        raise RuntimeError("ensure_opencv_for_xr only supports visionOS, HoloLens, and Quest.")
 
     run(["cmake", *gen, str(src), *common_defs, *defs], cwd=bdir)
     run(["cmake", "--build", ".", "--config", "Release"], cwd=bdir)
@@ -114,6 +134,8 @@ def copy_to_unity(platform_key: str, built_paths):
         outdir = UNITY / "visionOS"
     elif platform_key == "hololens":
         outdir = UNITY / "WSA" / "ARM64"
+    elif platform_key == "quest":
+        outdir = UNITY / "Android" / "arm64-v8a"
     elif platform.system() == "Darwin":
         outdir = UNITY / "macOS"
     elif platform.system() == "Windows":
@@ -202,6 +224,18 @@ def build_project(platform_key: str, debug=False):
             "-DCMAKE_SYSTEM_VERSION=10.0",
             "-DBUILD_SHARED_LIBS=ON"
         ]
+    elif platform_key == "quest":
+        opencv_install = ensure_opencv_for_xr(platform_key)
+        ocv_cmake_dir = opencv_install / "lib" / "cmake" / "opencv4"
+        opencv_dir_arg = f"-DOpenCV_DIR={ocv_cmake_dir}"
+        gen = ["-G", "Ninja"]
+        defs = [
+            f"-DCMAKE_TOOLCHAIN_FILE={ROOT}/cmake/Toolchain-Android.cmake",
+            "-DANDROID_ABI=arm64-v8a",
+            "-DANDROID_PLATFORM=android-29",
+            "-DANDROID_STL=c++_shared",
+            "-DBUILD_SHARED_LIBS=ON",
+        ]
     else:
         gen = ["-G", "Ninja"]
         defs = [
@@ -252,6 +286,14 @@ def build_project(platform_key: str, debug=False):
             print("[WARN] No OpenCV DLLs found in install/bin; ensure OpenCV built shared for HoloLens.")
 
         copy_to_unity(platform_key, outs + ocv_bins)
+    elif platform_key == "quest":
+        scv = next(bdir.glob("**/libSurrealityCV.so"))
+        if opencv_install is None:
+            opencv_install = BUILD.parent / "_deps" / f"opencv-{platform_key}" / "install"
+        ocv_libs = sorted((opencv_install / "lib").glob("libopencv_*.so"))
+        # libc++_shared.so ships from the NDK; Unity packages it automatically when the
+        # plugin requests c++_shared, so we don't redistribute it here.
+        copy_to_unity(platform_key, [scv, *ocv_libs])
     else:
         sysname = platform.system()
         if sysname == "Darwin":
@@ -266,7 +308,7 @@ def build_project(platform_key: str, debug=False):
 def main():
     ap = argparse.ArgumentParser(description="Build SurrealityCV + OpenCV and copy to Unity.")
     ap.add_argument("--debug", "-d", action="store_true", help="Build the library in debug mode")
-    ap.add_argument("platform", choices=["desktop", "visionos", "hololens"])
+    ap.add_argument("platform", choices=["desktop", "visionos", "hololens", "quest"])
     args = ap.parse_args()
     build_project(args.platform, args.debug)
 

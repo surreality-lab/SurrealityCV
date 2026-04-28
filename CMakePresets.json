@@ -74,6 +74,38 @@
         "BUILD_SHARED_LIBS": "ON",
         "OpenCV_DIR": "${sourceDir}/_deps/opencv-hololens/install/ARM64/vc17/lib"
       }
+    },
+    {
+      "name": "quest-release",
+      "displayName": "SurrealityCV for Meta Quest 3 / 3S",
+      "description": "Configure SurrealityCV for Meta Quest (arm64-v8a, requires prebuilt OpenCV for Android and ANDROID_NDK_HOME)",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/quest-release",
+      "cacheVariables": {
+        "SUR_PLATFORM": "QUEST",
+        "CMAKE_BUILD_TYPE": "Release",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/Toolchain-Android.cmake",
+        "BUILD_SHARED_LIBS": "ON",
+        "ANDROID_ABI": "arm64-v8a",
+        "ANDROID_PLATFORM": "android-29",
+        "OpenCV_DIR": "${sourceDir}/_deps/opencv-android/install/sdk/native/jni"
+      }
+    },
+    {
+      "name": "quest-debug",
+      "displayName": "SurrealityCV for Meta Quest 3 / 3S (Debug)",
+      "description": "Debug build of SurrealityCV for Meta Quest",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/quest-debug",
+      "cacheVariables": {
+        "SUR_PLATFORM": "QUEST",
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/Toolchain-Android.cmake",
+        "BUILD_SHARED_LIBS": "ON",
+        "ANDROID_ABI": "arm64-v8a",
+        "ANDROID_PLATFORM": "android-29",
+        "OpenCV_DIR": "${sourceDir}/_deps/opencv-android/install/sdk/native/jni"
+      }
     }
   ]
 }
